@@ -1,6 +1,6 @@
 # LiveBeyond website: instructions for Claude
 
-This repository is the LiveBeyond marketing website (livebeyond.ai). It is a plain static site: one `index.html` with inline CSS and a small inline script, plus an `images/` folder. There is no build step. Vercel serves the files as they are.
+This repository is the LiveBeyond marketing website (livebeyond.ai). It is a plain static site: one `index.html` with inline CSS and a small inline script, image files at the top level (served as `images/…` through `vercel.json`), and an `api/` folder with two small functions for the live sections. There is no build step. Vercel serves the files as they are.
 
 The people editing this site are not developers. They describe changes in plain words. Make the change, keep the site on-brand, and explain what you did in one or two plain sentences.
 
@@ -11,7 +11,7 @@ The people editing this site are not developers. They describe changes in plain 
 - Keep the site as one `index.html` unless the person asks for a new page. A new page is a new `.html` file in the root, using the same header, footer and styles.
 - Do not add frameworks, build tools or npm packages unless the person explicitly asks.
 - Check every change at phone width (390px) as well as desktop (1440px). Nothing may scroll sideways.
-- Images: put them in `images/`, use lowercase-hyphenated names, keep each under about 400 KB (resize to 1400px wide max), and give every meaningful image `alt` text. Decorative images get `alt="" aria-hidden="true"`.
+- Images: the files sit at the top level of the repository, next to `index.html`, but the page refers to them as `images/name.webp`; `vercel.json` maps `/images/…` to the top level. Add new images at the top level and reference them as `images/…`. Use lowercase-hyphenated names, keep each under about 400 KB (resize to 1400px wide max), and give every meaningful image `alt` text. Decorative images get `alt="" aria-hidden="true"`.
 
 ## Visual rules (layout from Pavel's concept; colours and type from the approved deck template)
 
@@ -65,3 +65,6 @@ Pink is only for one or two emphasis words in large headlines and short accent r
 3. Replace the email-draft form with the approved form service (the destination and privacy terms must be agreed first).
 4. Add privacy and legal pages, a favicon and a social-sharing image.
 5. Connect the livebeyond.ai domain in Vercel.
+
+
+**Folder rules (important)**: `api/` must stay a folder at the top level (Vercel runs `api/media.js` and `api/events.js` from there). When uploading through the GitHub website, drag the `api` and `data` FOLDERS themselves, not the files inside them, or GitHub drops the files at the top level and the live sections stop updating.

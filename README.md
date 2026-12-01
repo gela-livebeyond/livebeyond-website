@@ -3,7 +3,7 @@
 The LiveBeyond marketing site, built on Pavel's concept in LiveBeyond colours (November 2026).
 
 - `index.html`: the whole page (layout, styles and the small script for the menu, sample report and enquiry form)
-- `images/`: every image the page uses
+- Image files (`.webp`, `.png`, `.jpg`, `.svg`) sit at the top level next to `index.html`; the page calls them `images/…` and `vercel.json` maps that path.
 - `CLAUDE.md`: brand and working rules that Claude Code follows automatically
 
 ## Making a change (for the team)
@@ -23,3 +23,12 @@ Double-click `index.html` to open it in a browser. No install needed.
 - **Media & Coverage → Latest coverage** refreshes itself on the live site every 6 hours from Google News. To change who is tracked, edit the `PEOPLE` list at the top of `api/media.js`.
 - **On stage** is fully automatic. The team keeps working in the speaking tracker (Google Sheet “Invited Conferences_Speaking – Tracking (Google Sheet)”). Setting **Show on website = Yes** on a confirmed talk copies only its public fields (date, event, speaker, city, link) into “LiveBeyond website – On Stage (public)” in Shared drive › 10. Website, which the site reads about once an hour. Optional purple columns let you override the public event name, speaker names and date; the Location column is never published. Past talks move to the archive automatically. Keep the public sheet viewable by anyone with the link, and never type in it.
 - **Enquiry form** opens an email addressed to Lulu (`CONTACT_EMAIL` in `index.html`).
+
+## Replacing the event data source (for Loka)
+
+The current tracker is a demo source. To switch to the new centralised spreadsheet:
+
+1. The website only needs **one public tab** with this header row, in this order: `Date | Event | Speaker | Location | Link | Show on website`. Dates can be text like `14–16 Mar 2027`. Only rows with `Show on website = Yes` appear. Location should be a city, never an address.
+2. Easiest: in “LiveBeyond website – On Stage (public)”, edit the formula in cell A2. Replace the tracker link and the tab name (`Conference!A2:X`) with the new sheet's, and update the column numbers in `INDEX(f,,n)` to match where Date, Event, Speaker, City, Link and Show-on-website sit in the new sheet. Click **Allow access** once. Nothing in the website code changes.
+3. Alternative: make a new public sheet with the header above, share it as “Anyone with the link – Viewer”, and set its CSV link (`…/export?format=csv`) as `EVENTS_CSV_URL` in Vercel › Settings › Environment Variables, then redeploy.
+4. Never point the website at a sheet that contains fees, contacts, travel or notes.
