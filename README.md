@@ -35,7 +35,17 @@ The current tracker is a demo source. To switch to the new centralised spreadshe
 
 ## Admin editor: livebeyond-website.vercel.app/admin
 
-Log in with the team password. Click text to edit it, hover an image for **Replace image**, click a button or link for **Change link**, and hover a list item (expert, logo, video, paper, FAQ…) for **↑ ↓ Duplicate Remove**. **Save & publish** puts it live in about a minute. Layout and design can't be changed here; ask Claude Code for that.
+Log in with the team password. Everything on the page is clickable:
+
+- **Text**: click and type.
+- **Menu items, buttons, links**: click to get **Go to section** (or **Open ↗**), **Edit text** and **Change link**.
+- **Images**: hover › **Replace image**.
+- **Lists** (logos, experts, research specialists, team, videos, papers, FAQs, profiles…): hover an item for **↑ ↓ Duplicate Remove**; the pink **+ Add** button under each list adds a new one to fill in.
+- **Media coverage**: the news list fills itself automatically. **+ Pin an article** adds your own link at the top (marked "Featured").
+- **On Stage talks**: come from the public events sheet; use **Manage talks in the tracker ↗** (tick "Show on website").
+- **Undo / Redo** (or Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z), **Preview** to see it as visitors do, **Phone view**, **Discard** to throw away unsaved changes.
+
+**Save & publish** puts it live in about a minute. Layout and design can't be changed here; ask Claude Code for that.
 
 - Every save is a commit in GitHub, so anything can be undone (or use Vercel › Deployments › an earlier deployment › **Instant Rollback**).
 - To change the password: Vercel › Settings › Environment Variables › edit `ADMIN_PASSWORD` › Save › Deployments › Redeploy. Everyone is logged out.

@@ -377,6 +377,7 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
 .leader-card:not(.feature) p{margin-bottom:10px}
 @media(max-width:1000px){.leader-grid{grid-template-columns:1fr}.leader-card.feature{grid-row:auto}}
 @media(max-width:620px){.leader-card:not(.feature){grid-template-columns:56px 1fr;column-gap:16px;padding:20px}.leader-card:not(.feature)>img.monogram{width:56px;height:56px}}
+.coverage-list li.pinned .cov-meta:before{content:"Featured · ";color:var(--pink);font-weight:600}
 </style>
 </head>
 <body>
@@ -872,7 +873,9 @@ document.querySelectorAll('.see-more').forEach(b=>b.addEventListener('click',()=
   const wrap=(href,inner)=>href?`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${inner}${NT}</a>`:`<div class="no-link">${inner}</div>`;
   fetch('/api/media').then(r=>r.ok?r.json():null).then(d=>{
    if(!d||!Array.isArray(d.items)||!d.items.length)return;
-   document.getElementById('coverage-list').innerHTML=d.items.map(i=>`<li>${wrap(safe(i.link),`<span class="cov-meta">${esc(i.source)} · ${fmt(i.date)}</span><strong>${esc(i.title)}</strong><span class="cov-who">${esc(i.who)}</span>`)}</li>`).join('');
+   const covList=document.getElementById('coverage-list');
+   const pinned=[...covList.querySelectorAll(':scope>li.pinned')].map(li=>li.outerHTML).join('');
+   covList.innerHTML=pinned+d.items.map(i=>`<li>${wrap(safe(i.link),`<span class="cov-meta">${esc(i.source)} · ${fmt(i.date)}</span><strong>${esc(i.title)}</strong><span class="cov-who">${esc(i.who)}</span>`)}</li>`).join('');
   }).catch(()=>{});
   fetch('/api/events').then(r=>r.ok?r.json():null).then(d=>{
    if(!d||!d.configured||d.error||(!d.upcoming.length&&!d.past.length))return;

@@ -13,7 +13,6 @@
 html,body{margin:0;height:100%;font-family:Poppins,system-ui,sans-serif;color:var(--plum);background:var(--lilac)}
 button{font:inherit;cursor:pointer}
 [hidden]{display:none!important}
-/* login */
 .login{min-height:100%;display:grid;place-items:center;padding:24px}
 .login-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:36px 34px;width:min(400px,100%);box-shadow:0 24px 60px rgba(58,15,99,.10)}
 .login-card img{height:26px;display:block;margin-bottom:26px}
@@ -25,17 +24,19 @@ button{font:inherit;cursor:pointer}
 .btn{background:var(--violet);color:#fff;border:0;border-radius:999px;padding:11px 20px;font-size:13px;font-weight:500}
 .btn:hover{background:var(--plum)}
 .btn:disabled{opacity:.55;cursor:default}
-.btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-size:12px}
+.btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 13px;font-size:12px;text-decoration:none;white-space:nowrap}
 .btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-ghost:disabled{opacity:.35;cursor:default;background:transparent}
+.btn-ghost.on{background:#fff;color:var(--plum)}
 .login .btn{width:100%;margin-top:16px;padding:13px}
 .error{color:#B42318;font-size:13px;margin-top:12px;min-height:18px}
-/* editor */
 .editor{height:100%;display:flex;flex-direction:column}
-.bar{background:var(--plum);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
-.bar .title{font-weight:500;font-size:14px;margin-right:6px;white-space:nowrap}
+.bar{background:var(--plum);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 16px;flex-wrap:wrap}
+.bar .title{font-weight:500;font-size:14px;margin-right:4px;white-space:nowrap}
 .bar .title span{opacity:.6;font-weight:400}
-.status{font-size:12px;opacity:.85;flex:1;min-width:160px}
+.status{font-size:12px;opacity:.85;flex:1;min-width:150px}
 .status.dirty{color:#F7C6EE;opacity:1}
+.bar .sep{width:1px;height:22px;background:rgba(255,255,255,.25);margin:0 2px}
 .bar .btn{background:#fff;color:var(--plum)}
 .bar .btn:hover{background:var(--lilac2)}
 .help{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px;font-size:13px;line-height:1.7;display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start}
@@ -56,7 +57,7 @@ iframe{border:0;width:100%;height:100%;background:#fff;transition:width .25s}
  <form class="login-card" id="login-form">
   <img src="/images/logo-livebeyond-red.png" alt="LiveBeyond">
   <h1>Website editor</h1>
-  <p>Change text, swap images and reorder items on livebeyond.ai. The layout and design stay as approved.</p>
+  <p>Change text, swap images, add or remove items and reorder lists on the LiveBeyond website. The layout and design stay as approved.</p>
   <label for="pw">Password</label>
   <input id="pw" type="password" autocomplete="current-password" required autofocus>
   <button class="btn" type="submit" id="login-btn">Log in</button>
@@ -68,23 +69,30 @@ iframe{border:0;width:100%;height:100%;background:#fff;transition:width .25s}
  <div class="bar">
   <div class="title">LiveBeyond <span>· Website editor</span></div>
   <div class="status" id="status" aria-live="polite">Loading…</div>
-  <button class="btn-ghost" id="btn-help" type="button">How to edit</button>
+  <button class="btn-ghost" id="btn-undo" type="button" title="Undo (Ctrl/Cmd+Z)" disabled>↶ Undo</button>
+  <button class="btn-ghost" id="btn-redo" type="button" title="Redo (Ctrl/Cmd+Shift+Z)" disabled>↷ Redo</button>
+  <span class="sep"></span>
+  <button class="btn-ghost" id="btn-preview" type="button" title="Click around without editing">Preview</button>
   <button class="btn-ghost" id="btn-view" type="button">Phone view</button>
+  <button class="btn-ghost" id="btn-help" type="button">How to edit</button>
+  <span class="sep"></span>
   <button class="btn-ghost" id="btn-discard" type="button">Discard changes</button>
-  <a class="btn-ghost" href="/" target="_blank" rel="noopener" style="text-decoration:none">View live site ↗</a>
+  <a class="btn-ghost" href="/" target="_blank" rel="noopener">View live site ↗</a>
   <button class="btn-ghost" id="btn-logout" type="button">Log out</button>
   <button class="btn" id="btn-save" type="button" disabled>Save &amp; publish</button>
  </div>
  <div class="help" id="help">
   <ul>
-   <li><b>Text:</b> click any text and type. Press Enter to finish. Pasted text is cleaned automatically.</li>
-   <li><b>Images:</b> hover an image and click <b>Replace image</b>. Large photos are resized for you.</li>
-   <li><b>Links:</b> click a button or link text, then <b>Change link</b> in the pill that appears.</li>
+   <li><b>Move around:</b> click the menu (Who we are, Our Partners…) to jump to that section, or scroll.</li>
+   <li><b>Text:</b> click any text and type. Press Enter to finish.</li>
+   <li><b>Links &amp; buttons:</b> click one to see a pill: <b>Edit text</b>, <b>Change link</b>, or <b>Open ↗</b>.</li>
+   <li><b>Images:</b> hover an image and click <b>Replace image</b>.</li>
   </ul>
   <ul>
-   <li><b>Lists</b> (experts, logos, videos, papers, FAQs…): hover an item for <b>↑ ↓</b> to reorder, <b>Duplicate</b> to add one like it, <b>Remove</b> to delete.</li>
-   <li><b>Save &amp; publish</b> puts changes live in about a minute. Every save is kept in GitHub history, so it can be undone.</li>
-   <li>Greyed lists (Latest coverage, On stage) update automatically and are not edited here.</li>
+   <li><b>Lists</b> (logos, experts, videos, papers, FAQs…): <b>+ Add</b> under the list adds a new item; hover an item for <b>↑ ↓</b>, <b>Duplicate</b>, <b>Link</b>, <b>Remove</b>.</li>
+   <li><b>Latest coverage:</b> <b>+ Pin an article</b> puts your own article at the top. The rest updates automatically.</li>
+   <li><b>On stage:</b> managed in the speaking tracker (<b>Manage talks</b> button next to it).</li>
+   <li><b>Undo / Redo</b> any step. Nothing is live until <b>Save &amp; publish</b>.</li>
   </ul>
   <button class="close" id="btn-help-close" type="button">Got it</button>
  </div>
@@ -98,7 +106,8 @@ iframe{border:0;width:100%;height:100%;background:#fff;transition:width .25s}
 (() => {
  const $ = id => document.getElementById(id);
  const API = '/api/admin?action=';
- let baseSha = null, dirty = false, saving = false;
+ const TRACKER_URL = 'https://docs.google.com/spreadsheets/d/1ri1phuQ9g9937xDw3jUQhaQ3zPKGBARZJDFxVPz3wvc/edit';
+ let baseSha = null, saving = false;
  const pending = new Map(); // new image file name -> base64
 
  // Items people can reorder, duplicate or remove (layout itself stays fixed).
@@ -106,26 +115,69 @@ iframe{border:0;width:100%;height:100%;background:#fff;transition:width .25s}
   '.belief-list>li', '.solution-grid>.solution-card', '.offer-list>li', '.logo-row>li', '.sector-grid>.sector',
   '.simple-steps>.simple-step', '.rs-points>div', '.leader-grid>.leader-card:not(.feature)', '.expert-grid>.expert',
   '.pub-list>li', '.video-grid>.video-card', '.stage-list.profiles>li', '.faq-list>details', '.how-grid>.how-step',
-  '.hero-bottom>.credential'
+  '.hero-bottom>.credential', '.coverage-list>li.pinned'
  ].join(',');
- // Areas filled automatically from Google News / the events sheet.
- const AUTO = '#coverage-list, #stage-upcoming, #stage-past';
+ // Lists that get a "+ Add" button: [list selector, button label].
+ const ADDABLE = [
+  ['.logo-row', '+ Add logo'], ['.expert-grid:not(.specialists)', '+ Add expert'], ['.expert-grid.specialists', '+ Add specialist'],
+  ['.leader-grid', '+ Add team member'], ['.video-grid', '+ Add video'], ['.pub-list', '+ Add paper'],
+  ['.faq-list', '+ Add question'], ['.stage-list.profiles', '+ Add profile'], ['.belief-list', '+ Add belief'],
+  ['.offer-list', '+ Add point'], ['.sector-grid', '+ Add sector'], ['.how-grid', '+ Add step']
+ ];
+ // Filled automatically (Google News / events sheet): shown greyed, not editable.
+ const AUTO = '#coverage-list>li:not(.pinned), #stage-upcoming, #stage-past';
  const SKIP = 'script, style, noscript, svg, dialog, select, option, textarea, input, [data-adm-ui], ' + AUTO;
+
+ let D = null, W = null;            // the page being edited (iframe document / window)
+ let history = [], hIndex = 0, savedHtml = '', typingTimer = null;
+ let preview = false;
 
  function toast(msg, bad, ms) {
   const t = $('toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.hidden = false;
   clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms || 4500);
- }
- function setDirty(v) {
-  dirty = v; $('btn-save').disabled = !v || saving;
-  const s = $('status'); s.classList.toggle('dirty', v);
-  s.textContent = v ? 'Unsaved changes' : 'All changes published';
  }
  async function api(action, body) {
   const r = await fetch(API + action, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' } : { credentials: 'same-origin' });
   let data = {}; try { data = await r.json(); } catch (e) {}
   return { ok: r.ok, status: r.status, data };
  }
+
+ // ---------- undo / redo (snapshots of the page body) ----------
+ const isDirty = () => D && D.body.innerHTML !== savedHtml;
+ function updateBar() {
+  const dirty = isDirty();
+  $('btn-save').disabled = !dirty || saving;
+  $('btn-undo').disabled = hIndex <= 0;
+  $('btn-redo').disabled = hIndex >= history.length - 1;
+  const s = $('status'); s.classList.toggle('dirty', dirty);
+  if (!saving) s.textContent = dirty ? 'Unsaved changes' : 'All changes published';
+ }
+ function record() {
+  if (!D) return;
+  clearTimeout(typingTimer); typingTimer = null;
+  const h = D.body.innerHTML;
+  if (h === history[hIndex]) return updateBar();
+  history = history.slice(0, hIndex + 1); history.push(h);
+  if (history.length > 80) history.shift();
+  hIndex = history.length - 1; updateBar();
+ }
+ function restore(i) {
+  if (typingTimer) record();
+  if (i < 0 || i >= history.length) return;
+  hIndex = i; D.body.innerHTML = history[i];
+  clearTools(); updateBar(); placeAddButtons();
+ }
+ const undo = () => restore(hIndex - 1), redo = () => restore(hIndex + 1);
+ $('btn-undo').addEventListener('click', undo);
+ $('btn-redo').addEventListener('click', redo);
+ function undoKeys(e) {
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'y')) {
+   e.preventDefault();
+   (k === 'y' || e.shiftKey) ? redo() : undo();
+  }
+ }
+ document.addEventListener('keydown', undoKeys);
 
  // ---------- login ----------
  async function start() {
@@ -142,14 +194,14 @@ iframe{border:0;width:100%;height:100%;background:#fff;transition:width .25s}
   $('pw').value = ''; openEditor();
  });
  $('btn-logout').addEventListener('click', async () => {
-  if (dirty && !confirm('You have unsaved changes. Log out anyway?')) return;
-  await api('logout', {}); dirty = false; location.reload();
+  if (isDirty() && !confirm('You have unsaved changes. Log out anyway?')) return;
+  await api('logout', {}); savedHtml = D ? D.body.innerHTML : ''; location.reload();
  });
 
- // ---------- editor ----------
+ // ---------- load ----------
  async function openEditor() {
   $('login').hidden = true; $('editor').hidden = false;
-  $('help').hidden = localStorage.getItem('lbAdminHelp') === 'hidden';
+  $('help').hidden = localStorage.getItem('lbAdminHelp2') === 'hidden';
   await loadPage();
  }
  async function loadPage() {
@@ -164,7 +216,13 @@ iframe{border:0;width:100%;height:100%;background:#fff;transition:width .25s}
   doc.querySelectorAll('details:not([open])').forEach(d => { d.setAttribute('open', ''); d.setAttribute('data-adm-open', ''); });
   const st = doc.createElement('style'); st.setAttribute('data-adm-style', ''); st.textContent = EDIT_CSS; doc.head.append(st);
   const frame = $('frame');
-  frame.onload = () => { setupEditing(frame.contentDocument); $('loading').hidden = true; frame.hidden = false; setDirty(false); };
+  frame.onload = () => {
+   D = frame.contentDocument; W = D.defaultView;
+   setupEditing();
+   history = [D.body.innerHTML]; hIndex = 0; savedHtml = D.body.innerHTML;
+   preview = false; $('btn-preview').classList.remove('on'); $('btn-preview').textContent = 'Preview';
+   $('loading').hidden = true; frame.hidden = false; updateBar();
+  };
   frame.srcdoc = '<!DOCTYPE html>' + doc.documentElement.outerHTML;
  }
 
@@ -172,124 +230,241 @@ iframe{border:0;width:100%;height:100%;background:#fff;transition:width .25s}
   [data-adm-ed]{cursor:text}
   [data-adm-ed]:hover{outline:1px dashed rgba(105,56,160,.55);outline-offset:3px}
   [data-adm-ed]:focus{outline:2px solid #B8429F;outline-offset:3px}
+  a[data-adm-link]{cursor:pointer}
+  a[data-adm-link]:hover{outline:1px dashed rgba(184,66,159,.7);outline-offset:3px}
   .video-card.is-extra{display:flex!important;opacity:.6}
-  ${AUTO.split(',').map(s => s.trim() + '{opacity:.45;pointer-events:none}').join('')}
+  #coverage-list>li:not(.pinned),#stage-upcoming,#stage-past{opacity:.45;pointer-events:none}
+  html.adm-preview [data-adm-ui]{display:none!important}
+  html.adm-preview [data-adm-ed]:hover,html.adm-preview a[data-adm-link]:hover,html.adm-preview [data-adm-ed]:focus{outline:none}
+  html.adm-preview [data-adm-ed]{cursor:auto;caret-color:transparent}
   [data-adm-ui]{all:initial;position:absolute;z-index:2147483000;font:500 12px/1 Poppins,system-ui,sans-serif;display:flex;gap:4px;align-items:center}
-  [data-adm-ui] button{all:initial;font:500 12px/1 Poppins,system-ui,sans-serif;background:#3A0F63;color:#fff;padding:7px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
-  [data-adm-ui] button:hover{background:#6938A0}
-  [data-adm-ui] .adm-url{all:initial;font:400 11px/1.2 Poppins,system-ui,sans-serif;background:#fff;color:#3A0F63;border:1px solid #D9C9F0;padding:6px 9px;border-radius:7px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   [data-adm-ui][hidden],[data-adm-ui] [hidden]{display:none!important}
-  [data-adm-ui].adm-badge{all:initial;position:absolute;z-index:2147482000;font:600 10px/1 Poppins,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#ECDCFC;color:#3A0F63;padding:6px 9px;border-radius:999px}
+  [data-adm-ui] button,[data-adm-ui] a{all:initial;font:500 12px/1 Poppins,system-ui,sans-serif;background:#3A0F63;color:#fff;padding:7px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
+  [data-adm-ui] button:hover,[data-adm-ui] a:hover{background:#6938A0}
+  [data-adm-ui].adm-add button{background:#fff;color:#6938A0;border:1.5px dashed #6938A0}
+  [data-adm-ui].adm-add button:hover{background:#ECDCFC}
+  [data-adm-ui] .adm-url{all:initial;font:400 11px/1.2 Poppins,system-ui,sans-serif;background:#fff;color:#3A0F63;border:1px solid #D9C9F0;padding:6px 9px;border-radius:7px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  [data-adm-ui].adm-badge{font:600 10px/1 Poppins,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#ECDCFC;color:#3A0F63;padding:6px 9px;border-radius:999px}
  `;
 
- function setupEditing(d) {
-  const win = d.defaultView;
-  // 1. Make every piece of text editable (headings, paragraphs, labels, buttons, list items...).
-  d.body.querySelectorAll('*').forEach(el => {
-   if (el.closest(SKIP) || el.parentElement.closest('[data-adm-ed]')) return;
+ // ---------- editing ----------
+ let layer, itemBar, imgBar, linkBar, linkUrl, linkOpen, curItem = null, curImg = null, curLink = null;
+ let addButtons = [], fixedButtons = [];
+
+ function markEditable(root) {
+  root.querySelectorAll('*').forEach(el => {
+   if (el.closest(SKIP) || el.hasAttribute('data-adm-ed') || el.hasAttribute('data-adm-link')) return;
+   if (el.parentElement && el.parentElement.closest('[data-adm-ed],a[data-adm-link]')) return;
    const hasText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
    if (!hasText) return;
+   if (el.matches('a[href]')) { el.setAttribute('data-adm-link', ''); return; }  // links: click to go, "Edit text" to change
    el.setAttribute('contenteditable', 'true'); el.setAttribute('spellcheck', 'true'); el.setAttribute('data-adm-ed', '');
   });
-  // Badges on automatic areas.
-  d.querySelectorAll(AUTO).forEach(list => {
-   const b = d.createElement('div'); b.setAttribute('data-adm-ui', ''); b.className = 'adm-badge'; b.textContent = 'Updates automatically';
-   d.body.append(b); const r = list.getBoundingClientRect();
-   b.style.left = (r.left + win.scrollX) + 'px'; b.style.top = (r.top + win.scrollY - 14) + 'px';
+ }
+
+ function setupEditing() {
+  markEditable(D.body);
+  layer = D.createElement('div'); layer.setAttribute('data-adm-ui-layer', ''); D.documentElement.append(layer); // outside <body>, so undo snapshots ignore it
+
+  itemBar = ui([['↑', 'Move up', 'up'], ['↓', 'Move down', 'down'], ['Duplicate', 'Add a copy below', 'dup'], ['Link', 'Change where this item links to', 'link'], ['Remove', 'Delete this item', 'remove']]);
+  imgBar = ui([['Replace image', 'Upload a new image', 'img']]);
+  linkBar = ui([['Go to section ↓', 'Jump to this section', 'go'], ['Open ↗', 'Open this link in a new tab', 'open'], ['Edit text', 'Change the words', 'edittext'], ['Change link', 'Change where this goes', 'editlink']]);
+  linkUrl = D.createElement('span'); linkUrl.className = 'adm-url'; linkBar.prepend(linkUrl);
+
+  // "+ Add" under each list, "Pin an article" and "Manage talks" next to the automatic lists.
+  addButtons = []; fixedButtons = [];
+  ADDABLE.forEach(([sel, label]) => D.querySelectorAll(sel).forEach((list, i) => {
+   const bar = ui([[label, 'Add a new item at the end of this list', 'add']]); bar.classList.add('adm-add'); bar._sel = sel; bar._i = i;
+   bar.addEventListener('click', () => { const l = listOf(bar); if (l) addItem(l); }); addButtons.push(bar);
+  }));
+  const cov = D.getElementById('coverage-list');
+  if (cov) { const b = ui([['+ Pin an article', 'Add your own article at the top of Latest coverage', 'pin']]); b.classList.add('adm-add'); b._sel = '#coverage-list'; b._i = 0; b._where = 'top'; b.addEventListener('click', pinArticle); fixedButtons.push(b); }
+  const stage = D.getElementById('stage-upcoming');
+  if (stage) {
+   const b = ui([]); const a = D.createElement('a'); a.textContent = 'Manage talks in the tracker ↗'; a.href = TRACKER_URL; a.target = '_blank'; a.rel = 'noopener';
+   a.title = 'Talks appear here when "Show on website" is Yes in the speaking tracker'; b.append(a); b._sel = '#stage-upcoming'; b._i = 0; b._where = 'top'; fixedButtons.push(b);
+  }
+  placeAddButtons();
+
+  // Typing rules.
+  D.addEventListener('keydown', e => {
+   undoKeys(e);
+   if (e.key === 'Enter' && e.target.closest('[data-adm-ed]')) { e.preventDefault(); e.target.blur(); }
+  }, true);
+  D.addEventListener('paste', e => {
+   if (!e.target.closest('[data-adm-ed]')) return;
+   e.preventDefault(); D.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s+/g, ' '));
+  }, true);
+  D.addEventListener('input', () => { clearTimeout(typingTimer); typingTimer = setTimeout(record, 700); $('btn-save').disabled = false; });
+  D.addEventListener('focusout', e => {
+   if (e.target.closest && e.target.closest('[data-adm-ed]')) record();
+   const a = e.target.closest && e.target.closest('a[data-adm-link][data-adm-ed]');
+   if (a) { a.removeAttribute('contenteditable'); a.removeAttribute('spellcheck'); a.removeAttribute('data-adm-ed'); record(); }
+  });
+  D.addEventListener('drop', e => e.preventDefault(), true);
+  D.addEventListener('beforeinput', e => { if (preview) e.preventDefault(); }, true);
+  D.addEventListener('submit', e => e.preventDefault(), true);
+
+  // Clicks: menu links jump to their section; other links show the link pill; nothing navigates away.
+  D.addEventListener('click', e => {
+   if (e.target.closest('[data-adm-ui]')) return;
+   const a = e.target.closest('a[href]');
+   const editingLink = a && a.hasAttribute('data-adm-ed');
+   if (e.target.closest('a, button, summary, label') || e.target.closest('form')) { if (!editingLink) e.preventDefault(); }
+   if (!a || editingLink) return;
+   const href = a.getAttribute('href') || '';
+   if (preview) {
+    if (href.startsWith('#')) goTo(href); else if (/^(https?:|mailto:)/i.test(href)) window.open(href, '_blank', 'noopener');
+    return;
+   }
+   if (a.hasAttribute('data-adm-link')) { if (href.startsWith('#') && href.length > 1) goTo(href); curLink = a; refresh(); }
+  }, true);
+  D.addEventListener('focusin', e => {
+   const a = e.target.closest('[data-adm-ed]') ? e.target.closest('a[href]') : null;
+   if (a) { curLink = a; refresh(); }
   });
 
-  // 2. Typing rules: no new lines, plain-text paste, no drag-and-drop, links don't navigate.
-  d.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('[data-adm-ed]')) { e.preventDefault(); e.target.blur(); } }, true);
-  d.addEventListener('paste', e => {
-   if (!e.target.closest('[data-adm-ed]')) return;
-   e.preventDefault(); const text = (e.clipboardData.getData('text/plain') || '').replace(/\s+/g, ' ');
-   d.execCommand('insertText', false, text);
-  }, true);
-  d.addEventListener('drop', e => e.preventDefault(), true);
-  d.addEventListener('click', e => {
-   if (e.target.closest('[data-adm-ui]')) return;
-   if (e.target.closest('a, button, summary, label') || e.target.closest('form')) e.preventDefault();
-  }, true);
-  d.addEventListener('submit', e => e.preventDefault(), true);
-
-  // 3. Floating tools.
-  const itemBar = ui(d, [['↑', 'Move up', 'up'], ['↓', 'Move down', 'down'], ['Duplicate', 'Add a copy below', 'dup'], ['Link', 'Change where this item links to', 'link'], ['Remove', 'Delete this item', 'remove']]);
-  const imgBar = ui(d, [['Replace image', 'Upload a new image', 'img']]);
-  const linkBar = ui(d, [['Change link', 'Change where this goes', 'editlink']]);
-  const url = d.createElement('span'); url.className = 'adm-url'; linkBar.prepend(url);
-  let curItem = null, curImg = null, curLink = null;
-
-  function place(bar, el, where) {
-   if (!el || !el.isConnected) { bar.hidden = true; return; }
-   const r = el.getBoundingClientRect();
-   bar.hidden = false;
-   const w = bar.offsetWidth;
-   let left = where === 'tr' ? r.right - w : where === 'center' ? r.left + r.width / 2 - w / 2 : r.left;
-   let top = where === 'below' ? r.bottom + 6 : where === 'tr' ? r.top - bar.offsetHeight - 4 : r.top + 6;
-   if (where === 'tr' && top < 2) top = r.top + 4;
-   if (where === 'center') top = r.top + r.height / 2 - bar.offsetHeight / 2;
-   left = Math.max(4, Math.min(left, d.documentElement.clientWidth - w - 4));
-   bar.style.left = (left + win.scrollX) + 'px'; bar.style.top = (top + win.scrollY) + 'px';
-  }
-  function refresh() {
-   if (curItem) itemBar.querySelector('[data-act="link"]').hidden = !curItem.matches('a');
-   place(itemBar, curItem, 'tr');
-   place(imgBar, curImg, 'center');
-   if (curLink) { url.textContent = curLink.getAttribute('href') || '(no link)'; place(linkBar, curLink, 'below'); } else linkBar.hidden = true;
-  }
-  d.addEventListener('mousemove', e => {
-   if (e.target.closest('[data-adm-ui]')) return;
+  D.addEventListener('mousemove', e => {
+   if (preview || e.target.closest('[data-adm-ui]')) return;
    const item = e.target.closest(REPEATABLE); const img = e.target.closest('img');
    const nextItem = item && !item.closest(AUTO) ? item : null;
    const nextImg = img && !img.closest(AUTO) ? img : null;
    if (nextItem !== curItem || nextImg !== curImg) { curItem = nextItem; curImg = nextImg; refresh(); }
   });
-  d.addEventListener('focusin', e => { curLink = e.target.closest('[data-adm-ed]') ? e.target.closest('a') : null; refresh(); });
-  win.addEventListener('scroll', refresh, { passive: true });
-  win.addEventListener('resize', refresh);
+  W.addEventListener('scroll', () => { refresh(); placeAddButtons(); }, { passive: true });
+  W.addEventListener('resize', () => { refresh(); placeAddButtons(); });
 
-  function siblingOf(el, dir) {
-   let s = dir < 0 ? el.previousElementSibling : el.nextElementSibling;
-   while (s && !s.matches(REPEATABLE)) s = dir < 0 ? s.previousElementSibling : s.nextElementSibling;
-   return s;
-  }
-  function editLink(a) {
-   const now = a.getAttribute('href') || '';
-   const v = prompt('Where should this link go?\n(Paste a full address starting with https://, or #section, or mailto:)', now);
-   if (v === null) return;
-   const t = v.trim();
-   if (!/^(https?:\/\/|#|mailto:)/i.test(t)) { toast('That link was not changed: it must start with https://, # or mailto:', true); return; }
-   a.setAttribute('href', t);
-   if (/^https?:/i.test(t) && !t.startsWith(location.origin)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); }
-   refresh();
-  }
   itemBar.addEventListener('click', e => {
    const act = e.target.dataset && e.target.dataset.act; if (!act || !curItem) return;
    if (act === 'up') { const s = siblingOf(curItem, -1); if (s) s.before(curItem); }
    if (act === 'down') { const s = siblingOf(curItem, 1); if (s) s.after(curItem); }
-   if (act === 'dup') { const c = curItem.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); curItem.after(c); curItem = c; toast('Copy added below. Edit its text and image.'); }
-   if (act === 'link') editLink(curItem);
+   if (act === 'dup') { const c = cloneItem(curItem); curItem.after(c); curItem = c; toast('Copy added below. Edit its text, image and link.'); }
+   if (act === 'link') { editLink(curItem); return; }
    if (act === 'remove') {
     if (!siblingOf(curItem, -1) && !siblingOf(curItem, 1)) { toast('This is the last item in its list, so it can\'t be removed.', true); return; }
-    if (confirm('Remove this item from the page?')) { curItem.remove(); curItem = null; }
+    curItem.remove(); curItem = null; toast('Removed. Use Undo if that was a mistake.');
    }
-   refresh();
+   record(); refresh(); placeAddButtons();
   });
-  linkBar.addEventListener('mousedown', e => e.preventDefault()); // keep focus on the text
-  linkBar.addEventListener('click', e => { if (e.target.dataset.act === 'editlink' && curLink) editLink(curLink); });
+  linkBar.addEventListener('mousedown', e => e.preventDefault());
+  linkBar.addEventListener('click', e => {
+   const act = e.target.dataset && e.target.dataset.act; if (!act || !curLink) return;
+   const href = curLink.getAttribute('href') || '';
+   if (act === 'go') goTo(href);
+   if (act === 'open') window.open(href, '_blank', 'noopener');
+   if (act === 'editlink') editLink(curLink);
+   if (act === 'edittext') {
+    curLink.setAttribute('contenteditable', 'true'); curLink.setAttribute('spellcheck', 'true'); curLink.setAttribute('data-adm-ed', '');
+    curLink.focus(); const r = D.createRange(); r.selectNodeContents(curLink); const s = W.getSelection(); s.removeAllRanges(); s.addRange(r);
+   }
+  });
   imgBar.addEventListener('click', e => { if (e.target.dataset.act === 'img' && curImg) pickImage(curImg); });
-
-  // 4. Track changes.
-  new win.MutationObserver(list => {
-   if (list.some(m => !(m.target.closest ? m.target : m.target.parentElement).closest('[data-adm-ui]'))) setDirty(true);
-  }).observe(d.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['src', 'href', 'alt'] });
  }
 
- function ui(d, buttons) {
-  const bar = d.createElement('div'); bar.setAttribute('data-adm-ui', ''); bar.hidden = true;
-  buttons.forEach(([label, title, act]) => { const b = d.createElement('button'); b.type = 'button'; b.textContent = label; b.title = title; b.dataset.act = act; bar.append(b); });
-  d.body.append(bar); return bar;
+ function ui(buttons) {
+  const bar = D.createElement('div'); bar.setAttribute('data-adm-ui', ''); bar.hidden = true;
+  buttons.forEach(([label, title, act]) => { const b = D.createElement('button'); b.type = 'button'; b.textContent = label; b.title = title; b.dataset.act = act; bar.append(b); });
+  layer.append(bar); return bar;
  }
+ function place(bar, el, where) {
+  if (!el || !el.isConnected || preview) { bar.hidden = true; return; }
+  const r = el.getBoundingClientRect();
+  if (r.width === 0 && r.height === 0) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const w = bar.offsetWidth, h = bar.offsetHeight;
+  let left, top;
+  if (where === 'tr') { left = r.right - w; top = r.top - h - 4; if (top < 2) top = r.top + 4; }
+  else if (where === 'center') { left = r.left + r.width / 2 - w / 2; top = r.top + r.height / 2 - h / 2; }
+  else if (where === 'below') { left = r.left; top = r.bottom + 6; }
+  else if (where === 'after') { left = r.right - w; top = r.bottom + 8; }
+  else if (where === 'top') { left = r.right - w; top = r.top - h - 6; }
+  left = Math.max(4, Math.min(left, D.documentElement.clientWidth - w - 4));
+  bar.style.left = (left + W.scrollX) + 'px'; bar.style.top = (top + W.scrollY) + 'px';
+ }
+ function refresh() {
+  if (!D) return;
+  if (curItem) itemBar.querySelector('[data-act="link"]').hidden = !curItem.matches('a');
+  place(itemBar, curItem, 'tr');
+  place(imgBar, curImg, 'center');
+  if (curLink && curLink.isConnected) {
+   const href = curLink.getAttribute('href') || '';
+   linkUrl.textContent = href || '(no link)';
+   linkBar.querySelector('[data-act="go"]').hidden = !(href.startsWith('#') && href.length > 1);
+   linkBar.querySelector('[data-act="open"]').hidden = !/^(https?:|mailto:)/i.test(href);
+   linkBar.querySelector('[data-act="edittext"]').hidden = !curLink.hasAttribute('data-adm-link');
+   place(linkBar, curLink, 'below');
+  } else linkBar.hidden = true;
+ }
+ function clearTools() { curItem = curImg = curLink = null; refresh(); }
+ function placeAddButtons() {
+  if (!D) return;
+  addButtons.forEach(b => place(b, listOf(b), 'after'));
+  fixedButtons.forEach(b => place(b, listOf(b), b._where));
+ }
+ function listOf(bar) { return D.querySelectorAll(bar._sel)[bar._i] || null; }
+ function flash(el) { try { el.animate([{ boxShadow: '0 0 0 4px #B8429F' }, { boxShadow: '0 0 0 4px #B8429F' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 2200 }); } catch (e) {} }
+ function goTo(href) {
+  const t = D.getElementById(decodeURIComponent(href.slice(1)));
+  if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+ }
+ function siblingOf(el, dir) {
+  let s = dir < 0 ? el.previousElementSibling : el.nextElementSibling;
+  while (s && !s.matches(REPEATABLE)) s = dir < 0 ? s.previousElementSibling : s.nextElementSibling;
+  return s;
+ }
+ function cloneItem(el) {
+  const c = el.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+  c.classList.remove('is-extra'); setTimeout(() => flash(c), 50);
+  return c;
+ }
+ function addItem(list) {
+  const items = [...list.children].filter(c => c.matches(REPEATABLE));
+  if (!items.length) return;
+  const last = items[items.length - 1];
+  const c = cloneItem(last); last.after(c);
+  c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  record(); placeAddButtons();
+  toast('New item added at the end (a copy of the last one). Click its text to change it, hover its image to replace it, use ↑ to move it.', false, 7000);
+ }
+ function pinArticle() {
+  const list = D.getElementById('coverage-list');
+  const url = prompt('Link to the article (starts with https://):', 'https://'); if (url === null) return;
+  if (!/^https?:\/\/\S+\.\S+/.test(url.trim())) { toast('That link doesn\'t look right. Nothing was added.', true); return; }
+  const title = prompt('Headline:', ''); if (!title) return;
+  const outlet = prompt('Publication and date (e.g. The Straits Times · 5 Sep 2026):', '') || '';
+  const who = prompt('Who is it about? (e.g. Brian Kennedy):', '') || '';
+  const li = D.createElement('li'); li.className = 'pinned';
+  const a = D.createElement('a'); a.href = url.trim(); a.target = '_blank'; a.rel = 'noopener noreferrer';
+  const m = D.createElement('span'); m.className = 'cov-meta'; m.textContent = outlet;
+  const s = D.createElement('strong'); s.textContent = title;
+  const w = D.createElement('span'); w.className = 'cov-who'; w.textContent = who;
+  const sr = D.createElement('span'); sr.className = 'sr-only'; sr.textContent = ' (opens a new tab)';
+  a.append(m, s, w, sr); li.append(a); list.prepend(li); markEditable(li);
+  setTimeout(() => flash(li), 50);
+  li.scrollIntoView({ behavior: 'smooth', block: 'center' }); record(); placeAddButtons();
+  toast('Article pinned at the top of Latest coverage. Hover it to move or remove it.');
+ }
+ function editLink(a) {
+  const now = a.getAttribute('href') || '';
+  const v = prompt('Where should this link go?\n(Paste a full address starting with https://, or #section, or mailto:)', now);
+  if (v === null) return;
+  const t = v.trim();
+  if (!/^(https?:\/\/|#|mailto:)/i.test(t)) { toast('That link was not changed: it must start with https://, # or mailto:', true); return; }
+  a.setAttribute('href', t);
+  if (/^https?:/i.test(t)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); }
+  else { a.removeAttribute('target'); a.removeAttribute('rel'); }
+  record(); refresh();
+ }
+
+ // ---------- preview ----------
+ $('btn-preview').addEventListener('click', () => {
+  if (!D) return;
+  preview = !preview; if (typingTimer) record();
+  D.documentElement.classList.toggle('adm-preview', preview); if (preview && D.activeElement) D.activeElement.blur();
+  $('btn-preview').classList.toggle('on', preview); $('btn-preview').textContent = preview ? 'Back to editing' : 'Preview';
+  clearTools(); placeAddButtons();
+  toast(preview ? 'Preview: click menus and links freely. Nothing can be edited until you go back to editing.' : 'Back to editing.');
+ });
 
  // ---------- images ----------
  let imgTarget = null;
@@ -310,47 +485,50 @@ iframe{border:0;width:100%;height:100%;background:#fff;transition:width .25s}
    imgTarget.removeAttribute('srcset');
    imgTarget.setAttribute('data-adm-src', 'images/' + name);
    imgTarget.src = dataUrl;
-   const decorative = imgTarget.getAttribute('alt') === '';
-   if (!decorative) {
+   if (imgTarget.getAttribute('alt') !== '') {
     const alt = prompt('Describe this image in a few words (helps accessibility and Google):', imgTarget.getAttribute('alt') || '');
     if (alt !== null && alt.trim()) imgTarget.setAttribute('alt', alt.trim());
    }
-   setDirty(true); toast('Image replaced. Click "Save & publish" to put it live.');
+   record(); toast('Image replaced. Click "Save & publish" to put it live.');
   } catch (e) { toast('That image could not be read. Try a JPG or PNG.', true); }
  });
 
  // ---------- save ----------
- function cleanHtml(d) {
-  const root = d.documentElement.cloneNode(true);
-  root.querySelectorAll('[data-adm-ui], [data-adm-style], base[data-adm]').forEach(e => e.remove());
+ function cleanHtml() {
+  const root = D.documentElement.cloneNode(true);
+  root.classList.remove('adm-preview'); if (!root.getAttribute('class')) root.removeAttribute('class');
+  root.querySelectorAll('[data-adm-ui-layer], [data-adm-ui], [data-adm-style], base[data-adm]').forEach(e => e.remove());
   root.querySelectorAll('[data-adm-ed]').forEach(e => { e.removeAttribute('contenteditable'); e.removeAttribute('spellcheck'); e.removeAttribute('data-adm-ed'); });
+  root.querySelectorAll('[data-adm-link]').forEach(e => e.removeAttribute('data-adm-link'));
+  root.querySelectorAll('[style=""]').forEach(e => e.removeAttribute('style'));
   root.querySelectorAll('img[data-adm-src]').forEach(e => { e.setAttribute('src', e.getAttribute('data-adm-src')); e.removeAttribute('data-adm-src'); });
   root.querySelectorAll('script[data-adm-type]').forEach(s => { const t = s.getAttribute('data-adm-type'); if (t === '__none__') s.removeAttribute('type'); else s.setAttribute('type', t); s.removeAttribute('data-adm-type'); });
   root.querySelectorAll('details[data-adm-open]').forEach(e => { e.removeAttribute('open'); e.removeAttribute('data-adm-open'); });
   return '<!DOCTYPE html>\n' + root.outerHTML + '\n';
  }
  $('btn-save').addEventListener('click', async () => {
-  const d = $('frame').contentDocument; if (!d || saving) return;
-  if (d.activeElement) d.activeElement.blur();
-  const html = cleanHtml(d);
+  if (!D || saving) return;
+  if (D.activeElement) D.activeElement.blur();
+  record();
+  const html = cleanHtml();
   const images = [...pending].filter(([name]) => html.includes('images/' + name)).map(([name, base64]) => ({ name, base64 }));
   const size = html.length + images.reduce((n, i) => n + i.base64.length, 0);
   if (size > 4.2e6) { toast('Too many new images in one go. Save after every 3–4 image changes.', true, 7000); return; }
   const summary = prompt('Optional: describe what you changed (for the history):', '') || '';
-  saving = true; $('btn-save').disabled = true; $('status').textContent = 'Publishing…';
+  saving = true; updateBar(); $('status').textContent = 'Publishing…';
   const { ok, status, data } = await api('save', { html, baseSha, images, summary });
   saving = false;
-  if (status === 401) { toast('Your login expired. Copy any text you need, then log in again.', true, 8000); setDirty(true); return; }
-  if (!ok) { toast(data.error || 'Could not save.', true, 9000); setDirty(true); return; }
-  baseSha = data.sha; pending.clear(); setDirty(false);
+  if (status === 401) { toast('Your login expired. Copy any text you need, then log in again.', true, 8000); updateBar(); return; }
+  if (!ok) { toast(data.error || 'Could not save.', true, 9000); updateBar(); return; }
+  baseSha = data.sha; pending.clear(); savedHtml = D.body.innerHTML; updateBar();
   $('status').textContent = 'Published. The live site updates in about a minute.';
   toast('Saved and published. Refresh the live site in a minute to see it.', false, 6000);
  });
- $('btn-discard').addEventListener('click', () => { if (!dirty || confirm('Throw away all unsaved changes?')) loadPage(); });
- $('btn-view').addEventListener('click', () => { const p = $('stage').classList.toggle('phone'); $('btn-view').textContent = p ? 'Desktop view' : 'Phone view'; });
+ $('btn-discard').addEventListener('click', () => { if (!isDirty() || confirm('Throw away all unsaved changes?')) loadPage(); });
+ $('btn-view').addEventListener('click', () => { const p = $('stage').classList.toggle('phone'); $('btn-view').textContent = p ? 'Desktop view' : 'Phone view'; setTimeout(() => { refresh(); placeAddButtons(); }, 300); });
  $('btn-help').addEventListener('click', () => { $('help').hidden = !$('help').hidden; });
- $('btn-help-close').addEventListener('click', () => { $('help').hidden = true; try { localStorage.setItem('lbAdminHelp', 'hidden'); } catch (e) {} });
- window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+ $('btn-help-close').addEventListener('click', () => { $('help').hidden = true; try { localStorage.setItem('lbAdminHelp2', 'hidden'); } catch (e) {} });
+ window.addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
  start();
 })();
 </script>
