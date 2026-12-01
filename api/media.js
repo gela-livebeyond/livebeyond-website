@@ -6,9 +6,15 @@
 //
 // To add or remove someone, edit PEOPLE. `query` is what is searched;
 // `match` is the word that must appear in the headline or summary.
+// Every item must also mention a science/health word (TOPIC), so stories about
+// other people with the same name are dropped. `strict: true` uses a narrower
+// list for very common names.
+
+const TOPIC = /longevity|ageing|aging|lifespan|healthspan|biolog|geroscien|biomarker|research|scien|clinic|health|medic|NUS|Buck Institute|BeyondClock|LiveBeyond/i;
+const TOPIC_STRICT = /longevity|ageing|aging|lifespan|healthspan|biolog|geroscien|biomarker|NUS|Buck Institute|BeyondClock|LiveBeyond|rapamycin|alpha-ketoglutarate/i;
 
 const PEOPLE = [
-  { name: 'Brian Kennedy', query: '"Brian Kennedy" longevity', match: 'Kennedy' },
+  { name: 'Brian Kennedy', query: '"Brian Kennedy" longevity', match: 'Kennedy', strict: true },
   { name: 'Julie Ying Baron', query: '"Julie Ying Baron"', match: 'Baron' },
   { name: 'Chong He', query: '"Chong He" LiveBeyond OR BeyondClock', match: 'Chong' },
   { name: 'LiveBeyond', query: '"LiveBeyond" OR "BeyondClock"', match: 'Beyond' },
@@ -46,6 +52,7 @@ async function search(person) {
     if (source && title.endsWith(' - ' + source)) title = title.slice(0, -(source.length + 3));
     const text = (title + ' ' + tag(b, 'description')).toLowerCase();
     if (!text.includes(person.match.toLowerCase())) continue;
+    if (!(person.strict ? TOPIC_STRICT : TOPIC).test(title + ' ' + tag(b, 'description'))) continue;
     const date = new Date(tag(b, 'pubDate'));
     if (isNaN(date)) continue;
     items.push({ who: person.name, title, source, link: tag(b, 'link'), date: date.toISOString().slice(0, 10) });
@@ -64,7 +71,9 @@ module.exports = async (req, res) => {
     const items = [];
     for (const i of all) {
       const key = i.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').slice(0, 50);
-      if (seen.has(key)) continue;
+      const sameStory = i.who + '|' + i.date; // same person, same day = same news from another outlet
+      if (seen.has(key) || seen.has(sameStory)) continue;
+      seen.add(sameStory);
       if ((count[i.who] || 0) >= MAX_PER_PERSON) continue;
       seen.add(key);
       count[i.who] = (count[i.who] || 0) + 1;
