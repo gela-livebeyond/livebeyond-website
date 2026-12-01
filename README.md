@@ -1,6 +1,6 @@
 # LiveBeyond website
 
-The LiveBeyond marketing site, redesigned in the BeyondClock deck style (November 2026).
+The LiveBeyond marketing site, built on Pavel's concept in LiveBeyond colours (November 2026).
 
 - `index.html`: the whole page (layout, styles and the small script for the menu, sample report and enquiry form)
 - `images/`: every image the page uses
@@ -17,3 +17,9 @@ The LiveBeyond marketing site, redesigned in the BeyondClock deck style (Novembe
 ## Previewing locally
 
 Double-click `index.html` to open it in a browser. No install needed.
+
+## Live sections (added Dec 2026)
+
+- **Media & Coverage → Latest coverage** refreshes itself on the live site every 6 hours from Google News. To change who is tracked, edit the `PEOPLE` list at the top of `api/media.js`.
+- **On stage** is fully automatic. The team keeps working in the speaking tracker (Google Sheet “Invited Conferences_Speaking – Tracking (Google Sheet)”). Setting **Show on website = Yes** on a confirmed talk copies only its public fields (date, event, speaker, city, link) into “LiveBeyond website – On Stage (public)” in Shared drive › 10. Website, which the site reads about once an hour. Optional purple columns let you override the public event name, speaker names and date; the Location column is never published. Past talks move to the archive automatically. Keep the public sheet viewable by anyone with the link, and never type in it.
+- **Enquiry form** opens an email addressed to Lulu (`CONTACT_EMAIL` in `index.html`).

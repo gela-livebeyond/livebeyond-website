@@ -13,7 +13,7 @@ The people editing this site are not developers. They describe changes in plain 
 - Check every change at phone width (390px) as well as desktop (1440px). Nothing may scroll sideways.
 - Images: put them in `images/`, use lowercase-hyphenated names, keep each under about 400 KB (resize to 1400px wide max), and give every meaningful image `alt` text. Decorative images get `alt="" aria-hidden="true"`.
 
-## Visual rules (from the approved BeyondClock investor deck, v78)
+## Visual rules (layout from Pavel's concept; colours and type from the approved deck template)
 
 Follow these exactly. If a request conflicts with them, do it, but say which rule it breaks.
 
@@ -35,18 +35,17 @@ Follow these exactly. If a request conflicts with them, do it, but say which rul
 
 Pink is only for one or two emphasis words in large headlines and short accent rules. Never for body text or small labels.
 
+**Logo**: official files only, never redrawn or recoloured. Header: red wordmark `images/logo-livebeyond-red.png` (brand red `#CC1C30`, used only for the logo). Footer on plum: white wordmark `images/logo-livebeyond-white.png`.
+
 **Type**: Playfair Display Italic (weight 400) for headlines, names and big numerals; Poppins for everything else (300 body, 400 card titles, 500 labels and buttons). Both load from Google Fonts in the `<head>`.
 
-**Deck devices to reuse**
+**Layout**: the page follows Pavel's website concept. Keep his structure and components: the split hero with the 3D sculpture and three proof points, numbered cards with `+` bullets, the BeyondClock block with the sample-report card, the two proof cards, the dark plum "working with us" band, the FAQ list and the enquiry form. Section labels are small uppercase violet eyebrows. Headlines are a Poppins line followed by an italic Playfair line in violet (`<h2>Plain words. <em>Italic words.</em></h2>`). Reuse the existing CSS classes for anything new rather than inventing a new look.
 
-- Section labels: tiny uppercase Poppins 500, wide letter-spacing, violet, in the form `03 // The science`.
-- Section openers: a split block with text on white (label, big italic numeral like `02`, italic headline) and a full-height image on the other half.
-- Cards: 6px corners, either white with a `#E6E0EE` border, lilac `#F4ECFC`, or highlight `#ECDCFC`. Numbered cards start with an italic `01`, a short pink rule, a small label, then the title.
-- Bullets use a violet `+`, not dots.
-- "+ Message" bar: lilac strip with a tiny "+ MESSAGE" label and one italic Playfair sentence.
-- Round violet arrow buttons (40–48px circle with a white arrow) next to a text label; pill buttons in violet `#6938A0`.
-- Dark plum band with white italic headline for partnerships, contact and footer.
-- Imagery: the approved deck and Midjourney set only (lavender hills, glass crystals, molecular rings, iridescent spheres, people in white and lilac). No stock photos, no emoji, no gradient washes.
+**Section order** (keep unless asked): Hero → Who we are (why we exist) → What we do (Validate · Measure · Scale) → Our Partners (logos + six sectors) → BeyondClock → The research (short summary, one link to beyondclock.com) → Board of Experts (experts, then Research Specialists) → Insights (publications only) → Media & Coverage (podcasts, videos, auto-updated press, On stage) → How to work with us → FAQ → Contact.
+
+**Content rules from Lulu (Dec 2026)**: purchase and testing links (Raffles, our own) live on beyondclock.com, not here. Insights holds peer-reviewed papers only. The enquiry form goes to lulu.zhang@livebeyond.ai (`CONTACT_EMAIL` in the script).
+
+**Live data**: `api/media.js` refreshes “Latest coverage” from Google News (edit `PEOPLE` to change who is tracked). `api/events.js` reads the public sheet “LiveBeyond website – On Stage (public)” (never the confidential speaking tracker). The snapshot inside `index.html` is the fallback when these are unavailable.
 
 **Accessibility**: text contrast at least 4.5:1 (3:1 only for headlines 24px+). Real `<button>` and `<a href>` elements. Visible focus outlines. Touch targets at least 44px.
 
@@ -55,6 +54,8 @@ Pink is only for one or two emphasis words in large headlines and short accent r
 - Do not invent statistics, client names, testimonials, prices or clinical claims. If something is missing, write a clear placeholder like `[CONFIRM PRICE]` and tell the person.
 - BeyondClock is described as general-wellbeing information, not medical advice, diagnosis or treatment, and it does not predict lifespan. Keep those disclaimers wherever results or reports are shown.
 - Keep the caveats next to the LinAge2 paper and the Raffles listing.
+- LiveBeyond is more than BeyondClock. Keep the Validate (BeyondInsight) · Measure (BeyondClock) · Scale (BeyondImpact) story and the Expert Network prominent.
+- Approved copy source: the LiveBeyond Website Rewrite (29 Sep 2026). Bios for Julie and Chong are drafts until they approve them.
 - The sources and open decisions are listed in the "Sources, design decisions & pre-launch notes" panel in the footer. Update it when content changes.
 
 ## Before public launch (do only when asked)
