@@ -651,7 +651,7 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
 
    <div class="media-group">
     <div class="media-head"><h3>Brian Kennedy, PhD</h3><span>Co-Founder &amp; Chair</span></div>
-    <div class="video-grid" id="videos-brian">
+    <div class="video-grid" id="videos-brian" data-visible="6">
      <a class="video-card" href="https://www.youtube.com/watch?v=7yNvz_0Q1eQ" target="_blank" rel="noopener noreferrer"><span class="thumb"><img src="images/yt-7yNvz_0Q1eQ.jpg" alt="" loading="lazy" width="320" height="180"><span class="play" aria-hidden="true"></span></span><span class="show">The Peter Attia Drive · #357</span><strong>A new era of longevity science</strong><span class="blurb">Models of aging, human trials of rapamycin, biological clocks, promising compounds and lifestyle interventions.</span><span class="sr-only"> (opens YouTube in a new tab)</span></a>
      <a class="video-card" href="https://www.youtube.com/watch?v=acBTr0KkRnE" target="_blank" rel="noopener noreferrer"><span class="thumb"><img src="images/yt-acBTr0KkRnE.jpg" alt="" loading="lazy" width="320" height="180"><span class="play" aria-hidden="true"></span></span><span class="show">The Peter Attia Drive · Clip</span><strong>Longevity science vs. hype</strong><span class="blurb">How to separate evidence-based longevity interventions from unproven anti-aging claims.</span><span class="sr-only"> (opens YouTube in a new tab)</span></a>
      <a class="video-card" href="https://music.youtube.com/podcast/3l17S5VVwAg" target="_blank" rel="noopener noreferrer"><span class="thumb"><img src="images/yt-3l17S5VVwAg.jpg" alt="" loading="lazy" width="320" height="180"><span class="play" aria-hidden="true"></span></span><span class="show">Longevity Dialogues · Longevity Summit Dublin</span><strong>Aging research is changing what we thought was possible</strong><span class="blurb">Human clinical trials, biomarkers of aging and practical strategies for extending healthspan.</span><span class="sr-only"> (opens YouTube Music in a new tab)</span></a>
@@ -666,7 +666,7 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
 
    <div class="media-group">
     <div class="media-head"><h3>Dr. Chong He, PhD</h3><span>Partner &amp; Chief Scientific Partnership Officer</span></div>
-    <div class="video-grid" id="videos-chong">
+    <div class="video-grid" id="videos-chong" data-visible="3">
      <a class="video-card" href="https://music.youtube.com/podcast/7hiU5MfIjWI" target="_blank" rel="noopener noreferrer"><span class="thumb"><img src="images/yt-7hiU5MfIjWI.jpg" alt="" loading="lazy" width="320" height="180"><span class="play" aria-hidden="true"></span></span><span class="show">Live long &amp; strong · with Prof. Jan Gruber</span><strong>How to slow aging naturally</strong><span class="blurb">Biological clocks, biomarkers of aging and evidence-based ways to slow the aging process.</span><span class="sr-only"> (opens YouTube Music in a new tab)</span></a>
      <a class="video-card" href="https://music.youtube.com/podcast/h9BT3vN8XwM" target="_blank" rel="noopener noreferrer"><span class="thumb"><img src="images/yt-h9BT3vN8XwM.jpg" alt="" loading="lazy" width="320" height="180"><span class="play" aria-hidden="true"></span></span><span class="show">Live long &amp; strong · with Prof. Mark Tarnopolsky</span><strong>3 ways to maintain muscle mass</strong><span class="blurb">Sarcopenia, metabolic health and preserving strength across the lifespan.</span><span class="sr-only"> (opens YouTube Music in a new tab)</span></a>
      <a class="video-card archive" href="https://www.issuewire.com/gala-launches-to-build-standards-and-certification-infrastructure-for-longevity-medicine-1881715078097074" target="_blank" rel="noopener noreferrer"><span class="thumb"><img src="images/card-gala.jpg" alt="" loading="lazy"></span><span class="show">GALA · Global Association for Longevity Advancement</span><strong>Building standards for longevity medicine</strong><span class="blurb">Brian Kennedy and Chong He are among GALA’s founding representatives, building standards and certification for longevity medicine.</span><span class="sr-only"> (opens in a new tab)</span></a>
@@ -773,6 +773,7 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
      <li><span class="review-label">Media &amp; Coverage:</span> “Latest coverage” refreshes itself on the live site every 6 hours from Google News (people are listed in <code>api/media.js</code>). LinkedIn posts cannot be pulled automatically; podcasts and videos are still added by hand.</li>
      <li><span class="review-label">On stage:</span> Fully automatic. In the speaking tracker (now a Google Sheet), set “Show on website” to Yes on a confirmed talk and it appears here within about an hour; past talks move to the archive by themselves. The public sheet in Shared drive › 10. Website mirrors only date, event, speaker, city and link.</li>
      <li><span class="review-label">Form:</span> Enquiries now open an email addressed to Lulu (lulu.zhang@livebeyond.ai). Nothing is sent or stored by the page itself.</li>
+     <li><span class="review-label">Editing:</span> the team can edit text, images, links and list order at <code>/admin</code> (password in Vercel). Layout changes go through Claude Code.</li>
      <li><span class="review-label">Launch:</span> Remove the draft bar, this notes panel and the <code>noindex</code> tag; connect livebeyond.ai in Vercel.</li>
     </ul>
     <h3>Sources</h3>
@@ -859,6 +860,7 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
 })();
 
 
+document.querySelectorAll('.video-grid[data-visible]').forEach(g=>{const n=+g.dataset.visible||0;const cards=[...g.querySelectorAll(':scope>.video-card')];cards.forEach((c,k)=>c.classList.toggle('is-extra',k>=n));const extra=Math.max(0,cards.length-n);const b=document.querySelector('.see-more[aria-controls="'+g.id+'"]');if(b){b.dataset.more='See more ('+extra+')';b.textContent=b.dataset.more;b.hidden=extra===0;}});
 document.querySelectorAll('.see-more').forEach(b=>b.addEventListener('click',()=>{const g=document.getElementById(b.getAttribute('aria-controls'));const open=g.classList.toggle('show-all');b.setAttribute('aria-expanded',open);b.textContent=open?b.dataset.less:b.dataset.more;}));
 
  // Live feeds (on the published site only): Media & Coverage and On stage.

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LiveBeyond · Website editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#3A0F63;--violet:#6938A0;--lilac:#F4ECFC;--lilac2:#ECDCFC;--line:#E6E0EE;--pink:#B8429F;--muted:#6E6C84}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Poppins,system-ui,sans-serif;color:var(--plum);background:var(--lilac)}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+/* login */
+.login{min-height:100%;display:grid;place-items:center;padding:24px}
+.login-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:36px 34px;width:min(400px,100%);box-shadow:0 24px 60px rgba(58,15,99,.10)}
+.login-card img{height:26px;display:block;margin-bottom:26px}
+.login-card h1{font-size:22px;font-weight:500;margin:0 0 6px;letter-spacing:-.02em}
+.login-card p{font-size:13px;color:var(--muted);margin:0 0 22px;line-height:1.6}
+.login-card label{display:block;font-size:12px;font-weight:500;margin-bottom:6px}
+.login-card input{width:100%;font:inherit;font-size:15px;padding:12px 14px;border:1px solid #D9C9F0;border-radius:10px;outline:none}
+.login-card input:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(105,56,160,.15)}
+.btn{background:var(--violet);color:#fff;border:0;border-radius:999px;padding:11px 20px;font-size:13px;font-weight:500}
+.btn:hover{background:var(--plum)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-size:12px}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.login .btn{width:100%;margin-top:16px;padding:13px}
+.error{color:#B42318;font-size:13px;margin-top:12px;min-height:18px}
+/* editor */
+.editor{height:100%;display:flex;flex-direction:column}
+.bar{background:var(--plum);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.bar .title{font-weight:500;font-size:14px;margin-right:6px;white-space:nowrap}
+.bar .title span{opacity:.6;font-weight:400}
+.status{font-size:12px;opacity:.85;flex:1;min-width:160px}
+.status.dirty{color:#F7C6EE;opacity:1}
+.bar .btn{background:#fff;color:var(--plum)}
+.bar .btn:hover{background:var(--lilac2)}
+.help{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px;font-size:13px;line-height:1.7;display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start}
+.help ul{margin:0;padding-left:18px;flex:1;min-width:260px}
+.help b{font-weight:600}
+.help .close{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--plum)}
+.stage{flex:1;display:flex;justify-content:center;overflow:hidden;background:#E9E2F2}
+iframe{border:0;width:100%;height:100%;background:#fff;transition:width .25s}
+.stage.phone iframe{width:390px;box-shadow:0 0 0 1px var(--line),0 20px 50px rgba(58,15,99,.18)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--plum);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;box-shadow:0 14px 40px rgba(0,0,0,.25);z-index:10;max-width:90vw}
+.toast.bad{background:#B42318}
+.loading{display:grid;place-items:center;height:100%;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<section class="login" id="login" hidden>
+ <form class="login-card" id="login-form">
+  <img src="/images/logo-livebeyond-red.png" alt="LiveBeyond">
+  <h1>Website editor</h1>
+  <p>Change text, swap images and reorder items on livebeyond.ai. The layout and design stay as approved.</p>
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autocomplete="current-password" required autofocus>
+  <button class="btn" type="submit" id="login-btn">Log in</button>
+  <div class="error" id="login-error" role="alert"></div>
+ </form>
+</section>
+
+<section class="editor" id="editor" hidden>
+ <div class="bar">
+  <div class="title">LiveBeyond <span>· Website editor</span></div>
+  <div class="status" id="status" aria-live="polite">Loading…</div>
+  <button class="btn-ghost" id="btn-help" type="button">How to edit</button>
+  <button class="btn-ghost" id="btn-view" type="button">Phone view</button>
+  <button class="btn-ghost" id="btn-discard" type="button">Discard changes</button>
+  <a class="btn-ghost" href="/" target="_blank" rel="noopener" style="text-decoration:none">View live site ↗</a>
+  <button class="btn-ghost" id="btn-logout" type="button">Log out</button>
+  <button class="btn" id="btn-save" type="button" disabled>Save &amp; publish</button>
+ </div>
+ <div class="help" id="help">
+  <ul>
+   <li><b>Text:</b> click any text and type. Press Enter to finish. Pasted text is cleaned automatically.</li>
+   <li><b>Images:</b> hover an image and click <b>Replace image</b>. Large photos are resized for you.</li>
+   <li><b>Links:</b> click a button or link text, then <b>Change link</b> in the pill that appears.</li>
+  </ul>
+  <ul>
+   <li><b>Lists</b> (experts, logos, videos, papers, FAQs…): hover an item for <b>↑ ↓</b> to reorder, <b>Duplicate</b> to add one like it, <b>Remove</b> to delete.</li>
+   <li><b>Save &amp; publish</b> puts changes live in about a minute. Every save is kept in GitHub history, so it can be undone.</li>
+   <li>Greyed lists (Latest coverage, On stage) update automatically and are not edited here.</li>
+  </ul>
+  <button class="close" id="btn-help-close" type="button">Got it</button>
+ </div>
+ <div class="stage" id="stage"><div class="loading" id="loading">Loading the page…</div><iframe id="frame" title="Editable page" hidden></iframe></div>
+</section>
+
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const API = '/api/admin?action=';
+ let baseSha = null, dirty = false, saving = false;
+ const pending = new Map(); // new image file name -> base64
+
+ // Items people can reorder, duplicate or remove (layout itself stays fixed).
+ const REPEATABLE = [
+  '.belief-list>li', '.solution-grid>.solution-card', '.offer-list>li', '.logo-row>li', '.sector-grid>.sector',
+  '.simple-steps>.simple-step', '.rs-points>div', '.leader-grid>.leader-card:not(.feature)', '.expert-grid>.expert',
+  '.pub-list>li', '.video-grid>.video-card', '.stage-list.profiles>li', '.faq-list>details', '.how-grid>.how-step',
+  '.hero-bottom>.credential'
+ ].join(',');
+ // Areas filled automatically from Google News / the events sheet.
+ const AUTO = '#coverage-list, #stage-upcoming, #stage-past';
+ const SKIP = 'script, style, noscript, svg, dialog, select, option, textarea, input, [data-adm-ui], ' + AUTO;
+
+ function toast(msg, bad, ms) {
+  const t = $('toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms || 4500);
+ }
+ function setDirty(v) {
+  dirty = v; $('btn-save').disabled = !v || saving;
+  const s = $('status'); s.classList.toggle('dirty', v);
+  s.textContent = v ? 'Unsaved changes' : 'All changes published';
+ }
+ async function api(action, body) {
+  const r = await fetch(API + action, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' } : { credentials: 'same-origin' });
+  let data = {}; try { data = await r.json(); } catch (e) {}
+  return { ok: r.ok, status: r.status, data };
+ }
+
+ // ---------- login ----------
+ async function start() {
+  const { data } = await api('status');
+  if (data.loggedIn) return openEditor();
+  $('login').hidden = false; $('editor').hidden = true;
+  if (data.configured === false) $('login-error').textContent = 'Not set up yet: add ADMIN_PASSWORD and GITHUB_TOKEN in Vercel, then redeploy.';
+ }
+ $('login-form').addEventListener('submit', async e => {
+  e.preventDefault(); $('login-btn').disabled = true; $('login-error').textContent = '';
+  const { ok, data } = await api('login', { password: $('pw').value });
+  $('login-btn').disabled = false;
+  if (!ok) { $('login-error').textContent = data.error || 'Could not log in.'; return; }
+  $('pw').value = ''; openEditor();
+ });
+ $('btn-logout').addEventListener('click', async () => {
+  if (dirty && !confirm('You have unsaved changes. Log out anyway?')) return;
+  await api('logout', {}); dirty = false; location.reload();
+ });
+
+ // ---------- editor ----------
+ async function openEditor() {
+  $('login').hidden = true; $('editor').hidden = false;
+  $('help').hidden = localStorage.getItem('lbAdminHelp') === 'hidden';
+  await loadPage();
+ }
+ async function loadPage() {
+  $('frame').hidden = true; $('loading').hidden = false; $('loading').textContent = 'Loading the page…';
+  const { ok, status, data } = await api('load');
+  if (status === 401) return location.reload();
+  if (!ok) { $('loading').textContent = data.error || 'Could not load the page.'; return; }
+  baseSha = data.sha; pending.clear();
+  const doc = new DOMParser().parseFromString(data.html, 'text/html');
+  const base = doc.createElement('base'); base.href = location.origin + '/'; base.setAttribute('data-adm', ''); doc.head.prepend(base);
+  doc.querySelectorAll('script').forEach(s => { s.setAttribute('data-adm-type', s.hasAttribute('type') ? s.getAttribute('type') : '__none__'); s.setAttribute('type', 'text/plain'); });
+  doc.querySelectorAll('details:not([open])').forEach(d => { d.setAttribute('open', ''); d.setAttribute('data-adm-open', ''); });
+  const st = doc.createElement('style'); st.setAttribute('data-adm-style', ''); st.textContent = EDIT_CSS; doc.head.append(st);
+  const frame = $('frame');
+  frame.onload = () => { setupEditing(frame.contentDocument); $('loading').hidden = true; frame.hidden = false; setDirty(false); };
+  frame.srcdoc = '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+ }
+
+ const EDIT_CSS = `
+  [data-adm-ed]{cursor:text}
+  [data-adm-ed]:hover{outline:1px dashed rgba(105,56,160,.55);outline-offset:3px}
+  [data-adm-ed]:focus{outline:2px solid #B8429F;outline-offset:3px}
+  .video-card.is-extra{display:flex!important;opacity:.6}
+  ${AUTO.split(',').map(s => s.trim() + '{opacity:.45;pointer-events:none}').join('')}
+  [data-adm-ui]{all:initial;position:absolute;z-index:2147483000;font:500 12px/1 Poppins,system-ui,sans-serif;display:flex;gap:4px;align-items:center}
+  [data-adm-ui] button{all:initial;font:500 12px/1 Poppins,system-ui,sans-serif;background:#3A0F63;color:#fff;padding:7px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
+  [data-adm-ui] button:hover{background:#6938A0}
+  [data-adm-ui] .adm-url{all:initial;font:400 11px/1.2 Poppins,system-ui,sans-serif;background:#fff;color:#3A0F63;border:1px solid #D9C9F0;padding:6px 9px;border-radius:7px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  [data-adm-ui][hidden],[data-adm-ui] [hidden]{display:none!important}
+  [data-adm-ui].adm-badge{all:initial;position:absolute;z-index:2147482000;font:600 10px/1 Poppins,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#ECDCFC;color:#3A0F63;padding:6px 9px;border-radius:999px}
+ `;
+
+ function setupEditing(d) {
+  const win = d.defaultView;
+  // 1. Make every piece of text editable (headings, paragraphs, labels, buttons, list items...).
+  d.body.querySelectorAll('*').forEach(el => {
+   if (el.closest(SKIP) || el.parentElement.closest('[data-adm-ed]')) return;
+   const hasText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+   if (!hasText) return;
+   el.setAttribute('contenteditable', 'true'); el.setAttribute('spellcheck', 'true'); el.setAttribute('data-adm-ed', '');
+  });
+  // Badges on automatic areas.
+  d.querySelectorAll(AUTO).forEach(list => {
+   const b = d.createElement('div'); b.setAttribute('data-adm-ui', ''); b.className = 'adm-badge'; b.textContent = 'Updates automatically';
+   d.body.append(b); const r = list.getBoundingClientRect();
+   b.style.left = (r.left + win.scrollX) + 'px'; b.style.top = (r.top + win.scrollY - 14) + 'px';
+  });
+
+  // 2. Typing rules: no new lines, plain-text paste, no drag-and-drop, links don't navigate.
+  d.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('[data-adm-ed]')) { e.preventDefault(); e.target.blur(); } }, true);
+  d.addEventListener('paste', e => {
+   if (!e.target.closest('[data-adm-ed]')) return;
+   e.preventDefault(); const text = (e.clipboardData.getData('text/plain') || '').replace(/\s+/g, ' ');
+   d.execCommand('insertText', false, text);
+  }, true);
+  d.addEventListener('drop', e => e.preventDefault(), true);
+  d.addEventListener('click', e => {
+   if (e.target.closest('[data-adm-ui]')) return;
+   if (e.target.closest('a, button, summary, label') || e.target.closest('form')) e.preventDefault();
+  }, true);
+  d.addEventListener('submit', e => e.preventDefault(), true);
+
+  // 3. Floating tools.
+  const itemBar = ui(d, [['↑', 'Move up', 'up'], ['↓', 'Move down', 'down'], ['Duplicate', 'Add a copy below', 'dup'], ['Link', 'Change where this item links to', 'link'], ['Remove', 'Delete this item', 'remove']]);
+  const imgBar = ui(d, [['Replace image', 'Upload a new image', 'img']]);
+  const linkBar = ui(d, [['Change link', 'Change where this goes', 'editlink']]);
+  const url = d.createElement('span'); url.className = 'adm-url'; linkBar.prepend(url);
+  let curItem = null, curImg = null, curLink = null;
+
+  function place(bar, el, where) {
+   if (!el || !el.isConnected) { bar.hidden = true; return; }
+   const r = el.getBoundingClientRect();
+   bar.hidden = false;
+   const w = bar.offsetWidth;
+   let left = where === 'tr' ? r.right - w : where === 'center' ? r.left + r.width / 2 - w / 2 : r.left;
+   let top = where === 'below' ? r.bottom + 6 : where === 'tr' ? r.top - bar.offsetHeight - 4 : r.top + 6;
+   if (where === 'tr' && top < 2) top = r.top + 4;
+   if (where === 'center') top = r.top + r.height / 2 - bar.offsetHeight / 2;
+   left = Math.max(4, Math.min(left, d.documentElement.clientWidth - w - 4));
+   bar.style.left = (left + win.scrollX) + 'px'; bar.style.top = (top + win.scrollY) + 'px';
+  }
+  function refresh() {
+   if (curItem) itemBar.querySelector('[data-act="link"]').hidden = !curItem.matches('a');
+   place(itemBar, curItem, 'tr');
+   place(imgBar, curImg, 'center');
+   if (curLink) { url.textContent = curLink.getAttribute('href') || '(no link)'; place(linkBar, curLink, 'below'); } else linkBar.hidden = true;
+  }
+  d.addEventListener('mousemove', e => {
+   if (e.target.closest('[data-adm-ui]')) return;
+   const item = e.target.closest(REPEATABLE); const img = e.target.closest('img');
+   const nextItem = item && !item.closest(AUTO) ? item : null;
+   const nextImg = img && !img.closest(AUTO) ? img : null;
+   if (nextItem !== curItem || nextImg !== curImg) { curItem = nextItem; curImg = nextImg; refresh(); }
+  });
+  d.addEventListener('focusin', e => { curLink = e.target.closest('[data-adm-ed]') ? e.target.closest('a') : null; refresh(); });
+  win.addEventListener('scroll', refresh, { passive: true });
+  win.addEventListener('resize', refresh);
+
+  function siblingOf(el, dir) {
+   let s = dir < 0 ? el.previousElementSibling : el.nextElementSibling;
+   while (s && !s.matches(REPEATABLE)) s = dir < 0 ? s.previousElementSibling : s.nextElementSibling;
+   return s;
+  }
+  function editLink(a) {
+   const now = a.getAttribute('href') || '';
+   const v = prompt('Where should this link go?\n(Paste a full address starting with https://, or #section, or mailto:)', now);
+   if (v === null) return;
+   const t = v.trim();
+   if (!/^(https?:\/\/|#|mailto:)/i.test(t)) { toast('That link was not changed: it must start with https://, # or mailto:', true); return; }
+   a.setAttribute('href', t);
+   if (/^https?:/i.test(t) && !t.startsWith(location.origin)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); }
+   refresh();
+  }
+  itemBar.addEventListener('click', e => {
+   const act = e.target.dataset && e.target.dataset.act; if (!act || !curItem) return;
+   if (act === 'up') { const s = siblingOf(curItem, -1); if (s) s.before(curItem); }
+   if (act === 'down') { const s = siblingOf(curItem, 1); if (s) s.after(curItem); }
+   if (act === 'dup') { const c = curItem.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); curItem.after(c); curItem = c; toast('Copy added below. Edit its text and image.'); }
+   if (act === 'link') editLink(curItem);
+   if (act === 'remove') {
+    if (!siblingOf(curItem, -1) && !siblingOf(curItem, 1)) { toast('This is the last item in its list, so it can\'t be removed.', true); return; }
+    if (confirm('Remove this item from the page?')) { curItem.remove(); curItem = null; }
+   }
+   refresh();
+  });
+  linkBar.addEventListener('mousedown', e => e.preventDefault()); // keep focus on the text
+  linkBar.addEventListener('click', e => { if (e.target.dataset.act === 'editlink' && curLink) editLink(curLink); });
+  imgBar.addEventListener('click', e => { if (e.target.dataset.act === 'img' && curImg) pickImage(curImg); });
+
+  // 4. Track changes.
+  new win.MutationObserver(list => {
+   if (list.some(m => !(m.target.closest ? m.target : m.target.parentElement).closest('[data-adm-ui]'))) setDirty(true);
+  }).observe(d.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['src', 'href', 'alt'] });
+ }
+
+ function ui(d, buttons) {
+  const bar = d.createElement('div'); bar.setAttribute('data-adm-ui', ''); bar.hidden = true;
+  buttons.forEach(([label, title, act]) => { const b = d.createElement('button'); b.type = 'button'; b.textContent = label; b.title = title; b.dataset.act = act; bar.append(b); });
+  d.body.append(bar); return bar;
+ }
+
+ // ---------- images ----------
+ let imgTarget = null;
+ function pickImage(img) { imgTarget = img; $('file').value = ''; $('file').click(); }
+ $('file').addEventListener('change', async () => {
+  const f = $('file').files[0]; if (!f || !imgTarget) return;
+  if (f.size > 25e6) { toast('That file is too large (over 25 MB).', true); return; }
+  try {
+   const bmp = await createImageBitmap(f);
+   const max = 1600, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+   const png = f.type === 'image/png';
+   const dataUrl = c.toDataURL(png ? 'image/png' : 'image/jpeg', 0.86);
+   const stem = (f.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'image').slice(0, 40);
+   const name = stem + '-' + Date.now().toString(36) + (png ? '.png' : '.jpg');
+   pending.set(name, dataUrl.split(',')[1]);
+   imgTarget.removeAttribute('srcset');
+   imgTarget.setAttribute('data-adm-src', 'images/' + name);
+   imgTarget.src = dataUrl;
+   const decorative = imgTarget.getAttribute('alt') === '';
+   if (!decorative) {
+    const alt = prompt('Describe this image in a few words (helps accessibility and Google):', imgTarget.getAttribute('alt') || '');
+    if (alt !== null && alt.trim()) imgTarget.setAttribute('alt', alt.trim());
+   }
+   setDirty(true); toast('Image replaced. Click "Save & publish" to put it live.');
+  } catch (e) { toast('That image could not be read. Try a JPG or PNG.', true); }
+ });
+
+ // ---------- save ----------
+ function cleanHtml(d) {
+  const root = d.documentElement.cloneNode(true);
+  root.querySelectorAll('[data-adm-ui], [data-adm-style], base[data-adm]').forEach(e => e.remove());
+  root.querySelectorAll('[data-adm-ed]').forEach(e => { e.removeAttribute('contenteditable'); e.removeAttribute('spellcheck'); e.removeAttribute('data-adm-ed'); });
+  root.querySelectorAll('img[data-adm-src]').forEach(e => { e.setAttribute('src', e.getAttribute('data-adm-src')); e.removeAttribute('data-adm-src'); });
+  root.querySelectorAll('script[data-adm-type]').forEach(s => { const t = s.getAttribute('data-adm-type'); if (t === '__none__') s.removeAttribute('type'); else s.setAttribute('type', t); s.removeAttribute('data-adm-type'); });
+  root.querySelectorAll('details[data-adm-open]').forEach(e => { e.removeAttribute('open'); e.removeAttribute('data-adm-open'); });
+  return '<!DOCTYPE html>\n' + root.outerHTML + '\n';
+ }
+ $('btn-save').addEventListener('click', async () => {
+  const d = $('frame').contentDocument; if (!d || saving) return;
+  if (d.activeElement) d.activeElement.blur();
+  const html = cleanHtml(d);
+  const images = [...pending].filter(([name]) => html.includes('images/' + name)).map(([name, base64]) => ({ name, base64 }));
+  const size = html.length + images.reduce((n, i) => n + i.base64.length, 0);
+  if (size > 4.2e6) { toast('Too many new images in one go. Save after every 3–4 image changes.', true, 7000); return; }
+  const summary = prompt('Optional: describe what you changed (for the history):', '') || '';
+  saving = true; $('btn-save').disabled = true; $('status').textContent = 'Publishing…';
+  const { ok, status, data } = await api('save', { html, baseSha, images, summary });
+  saving = false;
+  if (status === 401) { toast('Your login expired. Copy any text you need, then log in again.', true, 8000); setDirty(true); return; }
+  if (!ok) { toast(data.error || 'Could not save.', true, 9000); setDirty(true); return; }
+  baseSha = data.sha; pending.clear(); setDirty(false);
+  $('status').textContent = 'Published. The live site updates in about a minute.';
+  toast('Saved and published. Refresh the live site in a minute to see it.', false, 6000);
+ });
+ $('btn-discard').addEventListener('click', () => { if (!dirty || confirm('Throw away all unsaved changes?')) loadPage(); });
+ $('btn-view').addEventListener('click', () => { const p = $('stage').classList.toggle('phone'); $('btn-view').textContent = p ? 'Desktop view' : 'Phone view'; });
+ $('btn-help').addEventListener('click', () => { $('help').hidden = !$('help').hidden; });
+ $('btn-help-close').addEventListener('click', () => { $('help').hidden = true; try { localStorage.setItem('lbAdminHelp', 'hidden'); } catch (e) {} });
+ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+ start();
+})();
+</script>
+</body>
+</html>

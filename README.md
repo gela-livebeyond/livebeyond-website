@@ -32,3 +32,11 @@ The current tracker is a demo source. To switch to the new centralised spreadshe
 2. Easiest: in “LiveBeyond website – On Stage (public)”, edit the formula in cell A2. Replace the tracker link and the tab name (`Conference!A2:X`) with the new sheet's, and update the column numbers in `INDEX(f,,n)` to match where Date, Event, Speaker, City, Link and Show-on-website sit in the new sheet. Click **Allow access** once. Nothing in the website code changes.
 3. Alternative: make a new public sheet with the header above, share it as “Anyone with the link – Viewer”, and set its CSV link (`…/export?format=csv`) as `EVENTS_CSV_URL` in Vercel › Settings › Environment Variables, then redeploy.
 4. Never point the website at a sheet that contains fees, contacts, travel or notes.
+
+## Admin editor: livebeyond-website.vercel.app/admin
+
+Log in with the team password. Click text to edit it, hover an image for **Replace image**, click a button or link for **Change link**, and hover a list item (expert, logo, video, paper, FAQ…) for **↑ ↓ Duplicate Remove**. **Save & publish** puts it live in about a minute. Layout and design can't be changed here; ask Claude Code for that.
+
+- Every save is a commit in GitHub, so anything can be undone (or use Vercel › Deployments › an earlier deployment › **Instant Rollback**).
+- To change the password: Vercel › Settings › Environment Variables › edit `ADMIN_PASSWORD` › Save › Deployments › Redeploy. Everyone is logged out.
+- The editor needs `GITHUB_TOKEN` (fine-grained token, this repo only, "Contents: Read and write"). It expires after a year; make a new one and replace it the same way.

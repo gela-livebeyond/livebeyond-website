@@ -4,24 +4,23 @@
 // actually mention them, and returns the newest few. Vercel caches the
 // result for 6 hours, so the site refreshes itself with no manual updates.
 //
-// To add or remove someone, edit PEOPLE. `query` is what is searched;
-// `match` is the word that must appear in the headline or summary.
-// Every item must also mention a science/health word (TOPIC), so stories about
-// other people with the same name are dropped. `strict: true` uses a narrower
-// list for very common names.
+// To add or remove someone, edit PEOPLE. `query` is what Google News searches
+// (names in quotes, so every result mentions that person).
+// `strict: true` is for common names (e.g. Brian Kennedy): the headline or summary
+// must also mention a longevity/ageing word, so stories about other people with
+// the same name are dropped. Distinctive names need no extra filter.
 
-const TOPIC = /longevity|ageing|aging|lifespan|healthspan|biolog|geroscien|biomarker|research|scien|clinic|health|medic|NUS|Buck Institute|BeyondClock|LiveBeyond/i;
-const TOPIC_STRICT = /longevity|ageing|aging|lifespan|healthspan|biolog|geroscien|biomarker|NUS|Buck Institute|BeyondClock|LiveBeyond|rapamycin|alpha-ketoglutarate/i;
+const TOPIC_STRICT = /longevity|ageing|aging|lifespan|healthspan|biolog|geroscien|biomarker|NUS|National University of Singapore|Buck Institute|BeyondClock|LiveBeyond|rapamycin|alpha-ketoglutarate|healthy age/i;
 
 const PEOPLE = [
-  { name: 'Brian Kennedy', query: '"Brian Kennedy" longevity', match: 'Kennedy', strict: true },
-  { name: 'Julie Ying Baron', query: '"Julie Ying Baron"', match: 'Baron' },
-  { name: 'Chong He', query: '"Chong He" LiveBeyond OR BeyondClock', match: 'Chong' },
-  { name: 'LiveBeyond', query: '"LiveBeyond" OR "BeyondClock"', match: 'Beyond' },
-  { name: 'Matt Kaeberlein', query: '"Matt Kaeberlein"', match: 'Kaeberlein' },
-  { name: 'Vera Gorbunova', query: '"Vera Gorbunova"', match: 'Gorbunova' },
-  { name: 'Morten Scheibye-Knudsen', query: '"Scheibye-Knudsen"', match: 'Scheibye' },
-  { name: 'Jan Gruber', query: '"Jan Gruber" aging', match: 'Gruber' },
+  { name: 'Brian Kennedy', query: '"Brian Kennedy" longevity OR ageing OR aging', strict: true },
+  { name: 'Julie Ying Baron', query: '"Julie Ying Baron"' },
+  { name: 'Chong He', query: '"Chong He" LiveBeyond OR BeyondClock' },
+  { name: 'LiveBeyond', query: '"LiveBeyond" longevity OR "BeyondClock"', strict: true },
+  { name: 'Matt Kaeberlein', query: '"Matt Kaeberlein"' },
+  { name: 'Vera Gorbunova', query: '"Vera Gorbunova"' },
+  { name: 'Morten Scheibye-Knudsen', query: '"Scheibye-Knudsen"' },
+  { name: 'Jan Gruber', query: '"Jan Gruber" ageing OR aging', strict: true },
 ];
 
 const MAX_ITEMS = 8;        // items shown on the site
@@ -50,9 +49,7 @@ async function search(person) {
     const source = tag(b, 'source');
     let title = tag(b, 'title');
     if (source && title.endsWith(' - ' + source)) title = title.slice(0, -(source.length + 3));
-    const text = (title + ' ' + tag(b, 'description')).toLowerCase();
-    if (!text.includes(person.match.toLowerCase())) continue;
-    if (!(person.strict ? TOPIC_STRICT : TOPIC).test(title + ' ' + tag(b, 'description'))) continue;
+    if (person.strict && !TOPIC_STRICT.test(title + ' ' + tag(b, 'description'))) continue;
     const date = new Date(tag(b, 'pubDate'));
     if (isNaN(date)) continue;
     items.push({ who: person.name, title, source, link: tag(b, 'link'), date: date.toISOString().slice(0, 10) });

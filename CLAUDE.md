@@ -68,3 +68,5 @@ Pink is only for one or two emphasis words in large headlines and short accent r
 
 
 **Folder rules (important)**: `api/` must stay a folder at the top level (Vercel runs `api/media.js` and `api/events.js` from there). When uploading through the GitHub website, drag the `api` and `data` FOLDERS themselves, not the files inside them, or GitHub drops the files at the top level and the live sections stop updating.
+
+**Admin editor (/admin)**: `admin/index.html` plus `api/admin.js` and `api/_admin-lib.js` let the team edit text, swap images, change links and reorder/duplicate/remove items in repeatable lists, without touching layout. It logs in with the shared password in the Vercel variable `ADMIN_PASSWORD`, and saves by committing `index.html` (and any new image, stored at the top level) straight to `main` with the `GITHUB_TOKEN` variable. Those commits are expected and are titled "Website edit from /admin". When you change the page structure, keep repeatable items as direct children of their list container (see `REPEATABLE` in `admin/index.html`) so the editor keeps working, and keep `data-visible` on the video grids (it sets how many show before "See more").
