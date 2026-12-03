@@ -50,3 +50,5 @@ Log in with the team password. Everything on the page is clickable:
 - Every save is a commit in GitHub, so anything can be undone (or use Vercel › Deployments › an earlier deployment › **Instant Rollback**).
 - To change the password: Vercel › Settings › Environment Variables › edit `ADMIN_PASSWORD` › Save › Deployments › Redeploy. Everyone is logged out.
 - The editor needs `GITHUB_TOKEN` (fine-grained token, this repo only, "Contents: Read and write"). It expires after a year; make a new one and replace it the same way.
+
+Claude Code connected: 2026-12-03
