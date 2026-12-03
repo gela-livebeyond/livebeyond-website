@@ -385,7 +385,7 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="concept-bar"><div class="wrap"><span>Draft for discussion · Pavel’s structure in LiveBeyond colours</span><a href="#notes" class="notes-link">Review notes <span class="concept-date"> / 27 Nov 2026</span></a></div></div>
+<div class="concept-bar"><div class="wrap"><span>Draft for discussion · Pavel’s structure in LiveBeyond colours</span></div></div>
 <header class="site-header">
  <div class="wrap nav-inner">
   <a class="brand" href="#main" aria-label="LiveBeyond home"><img src="images/logo-livebeyond-red.png" alt="LiveBeyond" width="150" height="26"></a>
@@ -763,32 +763,6 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
  <div class="wrap">
   <div class="footer-top"><div><a class="brand" href="#main" aria-label="Return to LiveBeyond home"><img src="images/logo-livebeyond-white.png" alt="LiveBeyond" width="173" height="30"></a><p class="footer-tagline">Real science. Real world.</p></div><nav class="footer-links" aria-label="Footer navigation"><a href="#why">Who we are</a><a href="#approach">What we do</a><a href="#partners">Our Partners</a><a href="#beyondclock">BeyondClock™</a><a href="#network">Board of Experts</a><a href="#insights">Insights</a><a href="#media">Media</a><a href="#questions">FAQ</a><a href="#contact">Contact</a><a href="https://www.linkedin.com/company/live-beyond-ai/" target="_blank" rel="noopener noreferrer">LinkedIn ↗<span class="sr-only"> (opens a new tab)</span></a></nav></div>
   <div class="footer-bottom"><span>© 2026 LiveBeyond</span><span>Draft for review · Not the live website</span><span><button class="print-btn" type="button" id="print-page">Print / save as PDF</button></span></div>
-  <details class="review-details" id="notes"><summary>Sources, open items &amp; pre-launch notes</summary>
-   <div class="review-body">
-    <h3>What this draft is</h3>
-    <p>Pavel’s website concept (layout, section order, components) recoloured in the LiveBeyond palette and type from the approved deck template: white and lilac grounds, plum #3A0F63, violet #6938A0, pink accents, Poppins with Playfair Display Italic. Copy is taken from the approved LiveBeyond website rewrite (29 Sep 2026), with Pavel’s BeyondClock™, science, engagement, FAQ and contact copy where the rewrite had no equivalent.</p>
-    <h3>Open items before launch</h3>
-    <ul>
-     <li><span class="review-label">Board of Experts:</span> Morten Scheibye-Knudsen and Weilan Wang added; Zongmin Liu, Weilan Wang and Evelyne Bischof moved to Research Specialists. Headshots for Morten and Weilan supplied by the team. Confirm Morten’s one-line description and that everyone is happy to be listed.</li>
-     <li><span class="review-label">Bios:</span> Julie’s and Chong’s bios are drafts from the August labels-and-bios review; Lulu’s one-line bio was written for this draft. All three need approval.</li>
-     <li><span class="review-label">Our Partners:</span> Bumrungrad, Raffles Health, PureHealth, Gero, BGG (Beijing Gingko Group) and IX Biopharma. CalerieLife and Hevolution removed. Confirm each organisation is happy to be shown. The Raffles and PureHealth logo files are small; ask them for higher-resolution versions.</li>
-     <li><span class="review-label">Insights:</span> Peer-reviewed papers only, each checked on PubMed or the journal site on 1 Dec 2026. Add more papers from the Board of Experts as they are approved.</li>
-     <li><span class="review-label">Media &amp; Coverage:</span> “Latest coverage” refreshes itself on the live site every 6 hours from Google News (people are listed in <code>api/media.js</code>). LinkedIn posts cannot be pulled automatically; podcasts and videos are still added by hand.</li>
-     <li><span class="review-label">On stage:</span> Fully automatic. In the speaking tracker (now a Google Sheet), set “Show on website” to Yes on a confirmed talk and it appears here within about an hour; past talks move to the archive by themselves. The public sheet in Shared drive › 10. Website mirrors only date, event, speaker, city and link.</li>
-     <li><span class="review-label">Form:</span> Enquiries now open an email addressed to Lulu (lulu.zhang@livebeyond.ai). Nothing is sent or stored by the page itself.</li>
-     <li><span class="review-label">Editing:</span> the team can edit text, images, links and list order at <code>/admin</code> (password in Vercel). Layout changes go through Claude Code.</li>
-     <li><span class="review-label">Launch:</span> Remove the draft bar, this notes panel and the <code>noindex</code> tag; connect livebeyond.ai in Vercel.</li>
-    </ul>
-    <h3>Sources</h3>
-    <ul>
-     <li>Pavel’s mock website (LiveBeyond-website-from Pavel.html, shared drive › 10. Website).</li>
-     <li>LiveBeyond Website Rewrite: Home, About, Signature Programs (29 Sep 2026).</li>
-     <li>Labels &amp; Bio Headers, founders and expert bench (11 Aug 2026).</li>
-     <li>BeyondClock™ investor deck v78 (colour and type reference only).</li>
-     <li><a href="https://www.nature.com/articles/s41514-025-00221-4" target="_blank" rel="noopener noreferrer">Fong et al., LinAge2, npj Aging (2025)</a> · <a href="https://www.raffleshealth.com/r50-bio-age-discovery.html" target="_blank" rel="noopener noreferrer">Raffles Health</a></li>
-    </ul>
-   </div>
-  </details>
  </div>
 </footer>
 <dialog id="report-dialog" aria-labelledby="report-dialog-title">
@@ -815,8 +789,6 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
  mobileNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
  window.addEventListener('resize',()=>{if(window.innerWidth>1240)closeMenu();});
- document.querySelectorAll('.notes-link').forEach(a=>a.addEventListener('click',()=>{document.getElementById('notes').open=true;}));
- if(location.hash==='#notes')document.getElementById('notes').open=true;
  const dialog=document.getElementById('report-dialog');
  const openReport=document.getElementById('open-report');
  let reportOpener=null;
