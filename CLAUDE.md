@@ -63,7 +63,7 @@ Pink is only for one or two emphasis words in large headlines and short accent r
 1. Done (Dec 2026): draft bar, footer draft line and notes panel removed.
 2. Done (Dec 2026): `noindex` removed from `index.html` (it stays on `/admin`).
 3. Replace the email-draft form with the approved form service (the destination and privacy terms must be agreed first).
-4. Add privacy and legal pages, a favicon and a social-sharing image.
+4. Add privacy and legal pages and a social-sharing image. (Favicon done Dec 2026: `favicon.ico`, `favicon.png`, `apple-touch-icon.png` at the top level, made from the official red LB logomark.)
 5. Connect the livebeyond.ai domain in Vercel.
 
 
