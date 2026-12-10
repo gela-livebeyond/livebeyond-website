@@ -60,8 +60,8 @@ Pink is only for one or two emphasis words in large headlines and short accent r
 
 ## Before public launch (do only when asked)
 
-1. Remove the "Independent website concept // For discussion" bar at the top and the concept line and notes panel in the footer.
-2. Remove `<meta name="robots" content="noindex, nofollow">` from the `<head>`.
+1. Done (Dec 2026): draft bar, footer draft line and notes panel removed.
+2. Done (Dec 2026): `noindex` removed from `index.html` (it stays on `/admin`).
 3. Replace the email-draft form with the approved form service (the destination and privacy terms must be agreed first).
 4. Add privacy and legal pages, a favicon and a social-sharing image.
 5. Connect the livebeyond.ai domain in Vercel.
