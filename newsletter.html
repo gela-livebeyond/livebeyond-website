@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newsletter | LiveBeyond</title>
+<meta name="description" content="Get LiveBeyond updates by email: product updates, research notes and availability announcements.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400;1,500&amp;family=Poppins:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+/* The shared styles below are copied from index.html: change them there first, then here. */
+:root{--paper:#F4ECFC;--white:#fff;--ink:#3A0F63;--muted:#565469;--purple:#6938A0;--pink:#B8429F;--line:#E6E0EE;--lilac:#F4ECFC;--lilac-2:#ECDCFC;--lime:#ECDCFC;--dark:#3A0F63;--r:16px;--max:1184px;--head:"Poppins",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--body:"Poppins",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--serif:"Playfair Display",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{margin:0;color:var(--ink);background:var(--white);font:300 16px/1.7 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+button,a,input{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+button:disabled{cursor:default}
+img{max-width:100%;height:auto;display:block}
+h1,p{margin:0}
+h1{font-family:var(--head);font-weight:500;line-height:1.14;letter-spacing:-.03em}
+h1{font-size:clamp(52px,5.9vw,82px)}
+p{color:var(--muted)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #6938A0;outline-offset:5px}
+::selection{background:var(--lime);color:var(--ink)}
+.wrap{width:min(var(--max),calc(100% - 96px));margin-inline:auto}
+.section{padding:94px 0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:fixed;left:16px;top:-70px;z-index:100;background:var(--white);padding:12px 20px;border-radius:8px}
+.skip:focus{top:12px}
+.arrow{font-size:20px;line-height:1;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:24px;min-height:52px;padding:13px 22px;border:1px solid var(--purple);border-radius:999px;background:var(--purple);color:var(--white);font-size:14px;font-weight:500;line-height:1.4;transition:background .18s,transform .18s}
+.btn:hover{background:#3A0F63;border-color:#3A0F63;transform:translateY(-2px)}
+.btn-sm{min-height:44px;padding:11px 17px;font-size:13px}
+[hidden]{display:none!important}
+.site-header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
+.nav-inner{height:84px;display:flex;align-items:center;justify-content:space-between;gap:26px}
+.brand{display:inline-flex;align-items:center;gap:10px;flex-shrink:0}
+.nav-links{display:flex;align-items:center;gap:27px;list-style:none;padding:0;margin:0}
+.nav-links a{font-size:13px;font-weight:500}
+.nav-links a:hover{color:var(--purple)}
+.nav-actions{display:flex;gap:12px;align-items:center}
+.menu-toggle{display:none;border:1px solid var(--line);background:transparent;width:44px;height:44px;border-radius:6px;align-items:center;justify-content:center;flex-direction:column;gap:5px}
+.menu-toggle span{width:18px;height:1.5px;background:var(--ink)}
+.mobile-nav{display:none}
+.contact{background:var(--lilac)}
+.contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:95px;align-items:start}
+.contact-copy>p{font-size:15px;max-width:360px}
+.enquiry-form{background:var(--white);padding:30px;border:1px solid var(--line);border-radius:var(--r)}
+.field{margin-bottom:17px}
+label{display:block;font-size:11px;line-height:1.5;font-weight:600;margin-bottom:7px}
+label span{font-weight:400;color:var(--muted)}
+input{background:#fff;border:1px solid #D9C9F0;border-radius:6px;padding:11px 12px;width:100%;font-size:14px;color:var(--ink);min-height:46px}
+input::placeholder{color:#77758C}
+.form-footnote{font-size:10px;line-height:1.65;margin:14px 0 0}
+.enquiry-form>.btn{width:100%;margin-top:1px}
+.site-footer{background:var(--dark);color:var(--white);padding:45px 0 27px}
+.footer-top{display:flex;justify-content:space-between;align-items:start;gap:30px;padding-bottom:30px;border-bottom:1px solid #5A2A8A}
+.footer-tagline{font-size:12px;color:#D9C9F0;margin-top:15px}
+.footer-links{display:flex;gap:22px;align-items:center;flex-wrap:wrap;font-size:11px}
+.footer-links a:hover{text-decoration:underline}
+.footer-bottom{display:flex;justify-content:space-between;gap:30px;margin-top:22px;font-size:10px;color:#D9C9F0}
+@media(max-width:1100px){.wrap{width:calc(100% - 64px)}.nav-links{gap:19px}.nav-links a{font-size:12px}.contact-grid{gap:50px}}
+@media(max-width:850px){html{scroll-padding-top:85px}.wrap{width:calc(100% - 44px)}.section{padding:66px 0}.nav-inner{height:72px}.nav-links{display:none}.menu-toggle{display:flex}.nav-actions>.btn{font-size:12px;min-height:42px;padding:10px 13px;gap:10px}.mobile-nav:not([hidden]){display:flex;flex-direction:column;border-top:1px solid var(--line);padding:12px 22px 20px;background:var(--white)}.mobile-nav a{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}.contact-grid{grid-template-columns:.85fr 1.15fr;gap:30px}.enquiry-form{padding:24px}}
+@media(max-width:620px){.wrap{width:calc(100% - 40px)}.nav-inner{height:67px;gap:10px}.brand{gap:8px}.nav-actions{gap:8px}.nav-actions>.btn{font-size:11px;padding:9px 11px;min-height:40px}.nav-actions>.btn .arrow{display:none}.menu-toggle{width:40px;height:40px}.section{padding:59px 0}.contact-grid{grid-template-columns:1fr;gap:29px}.contact-copy>p{font-size:14px}.enquiry-form{padding:25px 21px}input{font-size:16px}label{font-size:11px}.form-footnote{font-size:10px}.footer-top{flex-direction:column;gap:24px}.footer-links{gap:18px;font-size:11px}.footer-bottom{display:block;font-size:9px}.footer-bottom span{display:block;margin-bottom:8px}.site-footer{padding-top:35px}.footer-tagline{font-size:11px}}
+@media(max-width:360px){.wrap{width:calc(100% - 32px)}.nav-actions>.btn{font-size:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}.btn:hover{transform:none}}
+@media print{html{scroll-behavior:auto}body{background:var(--paper);-webkit-print-color-adjust:exact;print-color-adjust:exact}.site-header{position:static}.menu-toggle,.mobile-nav,.skip{display:none!important}.section{padding:44px 0}.wrap{width:calc(100% - 64px)}.nav-inner{height:70px}.section{break-inside:avoid}.contact{break-before:page}.contact-grid{gap:50px}.contact{padding-bottom:44px}.site-footer{padding:30px 0}.footer-top{padding-bottom:20px}.footer-bottom{margin-top:15px}a[href]:after{content:none}}
+.brand img{height:26px;width:auto;display:block}
+.site-footer .brand img{height:30px}
+.nav-links a{white-space:nowrap}
+@media(max-width:1000px){.nav-links{display:none}.menu-toggle{display:flex}.mobile-nav:not([hidden]){display:flex;flex-direction:column;border-top:1px solid var(--line);padding:12px 22px 20px;background:var(--white)}.mobile-nav a{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}}
+@media(max-width:1240px){.nav-links{display:none}.menu-toggle{display:flex}.mobile-nav:not([hidden]){display:flex;flex-direction:column;border-top:1px solid var(--line);padding:12px 22px 20px;background:var(--white)}.mobile-nav a{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}}
+.nav-links{gap:24px}
+.form-footnote a{color:var(--purple);text-decoration:underline;text-underline-offset:2px}
+/* This page only */
+.newsletter-page{min-height:calc(100vh - 320px)}.newsletter-page h1{font-size:52px;max-width:460px;margin-bottom:25px}.newsletter-page .form-footnote{font-size:12px}.newsletter-trap{display:none}
+@media(max-width:850px){.newsletter-page h1{font-size:43px}}
+@media(max-width:620px){.newsletter-page{min-height:0}.newsletter-page h1{font-size:40px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+ <div class="wrap nav-inner">
+  <a class="brand" href="/" aria-label="LiveBeyond home"><img src="images/logo-livebeyond-red.png" alt="LiveBeyond" width="150" height="26"></a>
+  <nav aria-label="Main navigation"><ul class="nav-links"><li><a href="/#why">Who we are</a></li><li><a href="/#approach">What we do</a></li><li><a href="/#partners">Our Partners</a></li><li><a href="/#beyondclock">BeyondClock™</a></li><li><a href="/#network">Board of Experts</a></li><li><a href="/#insights">Insights</a></li><li><a href="/#media">Media</a></li></ul></nav>
+  <div class="nav-actions"><a class="btn btn-sm" href="/#contact">Talk to our experts <span class="arrow" aria-hidden="true">↗</span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation"><span></span><span></span></button></div>
+ </div>
+ <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden=""><a href="/#why">Who we are</a><a href="/#approach">What we do</a><a href="/#partners">Our Partners</a><a href="/#beyondclock">BeyondClock™</a><a href="/#network">Board of Experts</a><a href="/#insights">Insights</a><a href="/#media">Media</a><a href="/#questions">FAQ</a><a href="/#contact">Talk to our experts</a></nav>
+</header>
+<main id="main">
+ <section class="section contact newsletter-page" aria-labelledby="newsletter-title">
+  <div class="wrap contact-grid">
+   <div class="contact-copy"><h1 id="newsletter-title">Get LiveBeyond updates</h1><p>Join the list for product updates, research notes and availability announcements.</p></div>
+   <!-- Posts to the BeyondClock Mailchimp list, which shows its own confirmation in a new tab -->
+   <form class="enquiry-form" action="https://beyondclock.us1.list-manage.com/subscribe/post?u=9caca8e144060ae000e2abc67&amp;id=3ef8d6a431&amp;f_id=00130ee0f0" method="post" target="_blank" rel="noopener">
+    <div class="field"><label for="newsletter-email">Email address</label><input id="newsletter-email" name="EMAIL" type="email" autocomplete="email" required="" maxlength="180" placeholder="you@organisation.com"></div>
+    <div class="newsletter-trap" aria-hidden="true"><label for="newsletter-trap">Leave this field empty</label><input id="newsletter-trap" name="b_9caca8e144060ae000e2abc67_3ef8d6a431" type="text" tabindex="-1" autocomplete="off"></div>
+    <button class="btn" type="submit">Subscribe <span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> (opens a new tab)</span></button>
+    <p class="form-footnote">By subscribing, you agree to receive emails from LiveBeyond, including news about BeyondClock™. Review the BeyondClock™ <a href="https://beyondclock.com/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy<span class="sr-only"> (opens a new tab)</span></a> and <a href="https://beyondclock.com/legal/terms" target="_blank" rel="noopener noreferrer">Terms of Use<span class="sr-only"> (opens a new tab)</span></a>.</p>
+   </form>
+  </div>
+ </section>
+</main>
+<footer class="site-footer">
+ <div class="wrap">
+  <div class="footer-top"><div><a class="brand" href="/" aria-label="Return to LiveBeyond home"><img src="images/logo-livebeyond-white.png" alt="LiveBeyond" width="173" height="30"></a><p class="footer-tagline">Real science. Real world.</p></div><nav class="footer-links" aria-label="Footer navigation"><a href="/#why">Who we are</a><a href="/#approach">What we do</a><a href="/#partners">Our Partners</a><a href="/#beyondclock">BeyondClock™</a><a href="/#network">Board of Experts</a><a href="/#insights">Insights</a><a href="/#media">Media</a><a href="/#questions">FAQ</a><a href="/#contact">Contact</a><a href="newsletter.html" aria-current="page">Newsletter</a><a href="https://www.linkedin.com/company/live-beyond-ai/" target="_blank" rel="noopener noreferrer">LinkedIn ↗<span class="sr-only"> (opens a new tab)</span></a></nav></div>
+  <div class="footer-bottom"><span>© 2026 LiveBeyond</span></div>
+ </div>
+</footer>
+<script>
+(() => {
+ const toggle=document.querySelector('.menu-toggle');const nav=document.getElementById('mobile-nav');
+ function setMenu(open){nav.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close navigation':'Open navigation');}
+ toggle.addEventListener('click',()=>setMenu(nav.hidden));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);});
+ window.addEventListener('resize',()=>{if(window.innerWidth>1240)setMenu(false);});
+})();
+</script>
+</body></html>

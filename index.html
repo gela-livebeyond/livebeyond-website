@@ -382,6 +382,8 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
 /* Dec 2 feedback: podcast photo on top (no tall strip), PureHealth optical alignment */
 .feature-card{grid-template-columns:1fr;grid-template-rows:auto 1fr}.feature-art{min-height:0;aspect-ratio:2/1}.feature-art img{object-position:50% 0%}
 .lg-purehealth img{transform:translateY(-20%)}
+/* Newsletter tick box on the enquiry form (the sign-up page itself is newsletter.html) */
+.check{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:12px;font-size:13px;line-height:1.5;cursor:pointer}.check input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--purple)}.form-footnote a{color:var(--purple);text-decoration:underline;text-underline-offset:2px}
 </style>
 </head>
 <body>
@@ -752,8 +754,9 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
     <div class="form-row"><div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required="" maxlength="100" placeholder="Full name"></div><div class="field"><label for="organisation">Organisation <span>(optional)</span></label><input id="organisation" name="organisation" autocomplete="organization" maxlength="160" placeholder="Company or clinic"></div></div>
     <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required="" maxlength="180" placeholder="you@organisation.com"></div>
     <div class="field"><label for="project">What would you like to discuss?</label><textarea id="project" name="project" required="" maxlength="1800" rows="3" placeholder="We are exploring… and would like help with…"></textarea></div>
+    <label class="check" for="updates"><input id="updates" name="updates" type="checkbox"><span>Send me LiveBeyond updates by email. You can unsubscribe at any time.</span></label>
     <button class="btn" type="submit">Prepare my enquiry <span class="arrow" aria-hidden="true">↗</span></button>
-    <p class="form-footnote">This form prepares an email for you to send from your own email app. Nothing is sent or stored by this page.</p>
+    <p class="form-footnote">This form prepares an email for you to send from your own email app. If you tick the box above, your email address is sent to our mailing list. See the <a href="https://beyondclock.com/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy<span class="sr-only"> (opens a new tab)</span></a>.</p>
     <div class="draft-panel" id="draft-panel" hidden="" aria-live="polite"><h3>Your draft is ready.</h3><p>It has not been sent. Open your email app to review and send it, or copy the text.</p><pre id="draft-text"></pre><div class="button-row"><a class="btn" id="draft-mailto" href="mailto:lulu.zhang@livebeyond.ai">Open email app ↗</a><button class="btn btn-light" type="button" id="copy-draft">Copy draft</button></div><div class="status" id="copy-status" role="status"></div></div>
    </form>
   </div>
@@ -761,7 +764,7 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
 </main>
 <footer class="site-footer">
  <div class="wrap">
-  <div class="footer-top"><div><a class="brand" href="#main" aria-label="Return to LiveBeyond home"><img src="images/logo-livebeyond-white.png" alt="LiveBeyond" width="173" height="30"></a><p class="footer-tagline">Real science. Real world.</p></div><nav class="footer-links" aria-label="Footer navigation"><a href="#why">Who we are</a><a href="#approach">What we do</a><a href="#partners">Our Partners</a><a href="#beyondclock">BeyondClock™</a><a href="#network">Board of Experts</a><a href="#insights">Insights</a><a href="#media">Media</a><a href="#questions">FAQ</a><a href="#contact">Contact</a><a href="https://www.linkedin.com/company/live-beyond-ai/" target="_blank" rel="noopener noreferrer">LinkedIn ↗<span class="sr-only"> (opens a new tab)</span></a></nav></div>
+  <div class="footer-top"><div><a class="brand" href="#main" aria-label="Return to LiveBeyond home"><img src="images/logo-livebeyond-white.png" alt="LiveBeyond" width="173" height="30"></a><p class="footer-tagline">Real science. Real world.</p></div><nav class="footer-links" aria-label="Footer navigation"><a href="#why">Who we are</a><a href="#approach">What we do</a><a href="#partners">Our Partners</a><a href="#beyondclock">BeyondClock™</a><a href="#network">Board of Experts</a><a href="#insights">Insights</a><a href="#media">Media</a><a href="#questions">FAQ</a><a href="#contact">Contact</a><a href="newsletter.html">Newsletter</a><a href="https://www.linkedin.com/company/live-beyond-ai/" target="_blank" rel="noopener noreferrer">LinkedIn ↗<span class="sr-only"> (opens a new tab)</span></a></nav></div>
   <div class="footer-bottom"><span>© 2026 LiveBeyond</span></div>
  </div>
 </footer>
@@ -809,11 +812,17 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
  project.addEventListener('input',()=>{project.dataset.prefilled='false';});
  const form=document.getElementById('enquiry-form');
  let draftBody='';let draftSubject='';
+ // Newsletter: the BeyondClock Mailchimp list, the same one newsletter.html posts to. Mailchimp's answer cannot be read from here.
+ const LIST_URL='https://beyondclock.us1.list-manage.com/subscribe/post?u=9caca8e144060ae000e2abc67&id=3ef8d6a431&f_id=00130ee0f0';
+ const LIST_TRAP='b_9caca8e144060ae000e2abc67_3ef8d6a431';
+ let joinedAs='';
+ function joinList(address){if(address===joinedAs)return;joinedAs=address;fetch(LIST_URL,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({EMAIL:address,[LIST_TRAP]:''})}).catch(()=>{joinedAs='';});}
  form.addEventListener('submit',e=>{
   e.preventDefault();if(!form.reportValidity())return;
   const name=document.getElementById('name').value.trim();
   const organisation=document.getElementById('organisation').value.trim();
   const email=document.getElementById('email').value.trim();
+  if(document.getElementById('updates').checked)joinList(email);
   // Keep user text as plain text; never insert it into HTML.
   draftSubject='LiveBeyond enquiry: '+interest.value;
   draftBody='Hello LiveBeyond team,\n\n'+project.value.trim()+'\n\nArea of interest: '+interest.value+'\nName: '+name+(organisation?'\nOrganisation: '+organisation:'')+'\nReply email: '+email+'\n\nBest,\n'+name;
