@@ -385,6 +385,7 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
 .lg-purehealth img{transform:translateY(-20%)}
 /* Newsletter tick box on the enquiry form (the sign-up page itself is newsletter.html) */
 .check{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:12px;font-size:13px;line-height:1.5;cursor:pointer}.check input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--purple)}.form-footnote a{color:var(--purple);text-decoration:underline;text-underline-offset:2px}
+.list-dialog{max-width:460px;padding:36px 34px 32px}.list-dialog h2{font-size:24px;line-height:1.3;letter-spacing:-.025em;margin-bottom:12px}.list-dialog p{font-size:14px;overflow-wrap:anywhere}.list-dialog p a{color:var(--purple);text-decoration:underline;text-underline-offset:3px}.list-dialog p+p{margin-top:10px}.list-dialog .button-row{margin-top:24px}.list-dialog .button-row[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -781,6 +782,8 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
   <a class="btn btn-sm enquiry-link" href="#contact" data-interest="BeyondClock™ sample report" data-project="Please walk us through BeyondClock and how to interpret the report in context." id="dialog-demo">Arrange a team demonstration <span class="arrow" aria-hidden="true">↗</span></a>
  </div>
 </dialog>
+<!-- Shown when an enquiry is prepared with the newsletter box ticked; the script fills it with Mailchimp's answer -->
+<dialog class="list-dialog" id="list-dialog" aria-labelledby="list-title"><div role="status"><h2 id="list-title"></h2><p id="list-text"></p><p id="list-retry" hidden="">You can also subscribe on the <a href="newsletter.html" target="_blank">Newsletter page<span class="sr-only"> (opens a new tab)</span></a>.</p></div><div class="button-row" id="list-actions"><a class="btn" id="list-mailto" href="mailto:lulu.zhang@livebeyond.ai">Continue to your email <span class="arrow" aria-hidden="true">↗</span></a><button class="btn btn-light" type="button" id="list-close">Close</button></div></dialog>
 <script>
 
 (() => {
@@ -813,24 +816,51 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink
  project.addEventListener('input',()=>{project.dataset.prefilled='false';});
  const form=document.getElementById('enquiry-form');
  let draftBody='';let draftSubject='';
- // Newsletter: the BeyondClock Mailchimp list, the same one newsletter.html posts to. Mailchimp's answer cannot be read from here.
- const LIST_URL='https://beyondclock.us1.list-manage.com/subscribe/post?u=9caca8e144060ae000e2abc67&id=3ef8d6a431&f_id=00130ee0f0';
+ // Newsletter: the BeyondClock Mailchimp list, the same one newsletter.html posts to. This is Mailchimp's own address for
+ // scripts: it answers by calling the function named in "c", so the visitor is told what really happened.
+ const LIST_URL='https://beyondclock.us1.list-manage.com/subscribe/post-json?u=9caca8e144060ae000e2abc67&id=3ef8d6a431&f_id=00130ee0f0';
  const LIST_TRAP='b_9caca8e144060ae000e2abc67_3ef8d6a431';
- let joinedAs='';
- function joinList(address){if(address===joinedAs)return;joinedAs=address;fetch(LIST_URL,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({EMAIL:address,[LIST_TRAP]:''})}).catch(()=>{joinedAs='';});}
+ const listDialog=document.getElementById('list-dialog');const listMailto=document.getElementById('list-mailto');
+ let joined={address:'',answer:null};
+ function askList(address){return new Promise(resolve=>{
+  const name='lbList'+Date.now();const script=document.createElement('script');
+  const finish=answer=>{clearTimeout(timer);script.remove();window[name]=()=>{};resolve(answer);};
+  const timer=setTimeout(()=>finish('failed'),10000);
+  window[name]=d=>{const msg=String(d&&d.msg||'');finish(/already/i.test(msg)?'already':!d||d.result!=='success'?'failed':/confirm/i.test(msg)?'confirm':'added');};
+  script.onerror=()=>finish('failed');
+  script.src=LIST_URL+'&'+new URLSearchParams({EMAIL:address,[LIST_TRAP]:'',c:name});document.head.appendChild(script);
+ });}
+ // The same address is sent once, however often the button is pressed, unless it failed.
+ function joinList(address){if(joined.address!==address)joined={address,answer:askList(address).then(answer=>{if(answer==='failed')joined={address:'',answer:null};return answer;})};return joined.answer;}
+ function showList(title,text,done,failed){document.getElementById('list-title').textContent=title;document.getElementById('list-text').textContent=text;document.getElementById('list-retry').hidden=!failed;document.getElementById('list-actions').hidden=!done;if(done&&listDialog.open)listMailto.focus();}
+ function subscribe(address){
+  showList('Adding you to our newsletter…','This takes a moment.',false,false);
+  if(typeof listDialog.showModal==='function'&&!listDialog.open){listDialog.showModal();document.body.classList.add('locked');}
+  const next=' Your enquiry is ready too. Continue to your email app to send it.';
+  joinList(address).then(answer=>{
+   if(answer==='added')showList('You’re subscribed to our newsletter','We’ll send LiveBeyond updates to '+address+'.'+next,true,false);
+   else if(answer==='confirm')showList('Please confirm your subscription','We’ve sent an email to '+address+'. Open the link in it to finish subscribing.'+next,true,false);
+   else if(answer==='already')showList('You’re already subscribed','LiveBeyond updates already go to '+address+'.'+next,true,false);
+   else showList('We couldn’t confirm your subscription','Your enquiry is ready. Continue to your email app to send it.',true,true);
+  });
+ }
+ document.getElementById('list-close').addEventListener('click',()=>listDialog.close());
+ listMailto.addEventListener('click',()=>listDialog.close());
+ listDialog.addEventListener('close',()=>document.body.classList.remove('locked'));
  form.addEventListener('submit',e=>{
   e.preventDefault();if(!form.reportValidity())return;
   const name=document.getElementById('name').value.trim();
   const organisation=document.getElementById('organisation').value.trim();
   const email=document.getElementById('email').value.trim();
-  if(document.getElementById('updates').checked)joinList(email);
   // Keep user text as plain text; never insert it into HTML.
   draftSubject='LiveBeyond enquiry: '+interest.value;
   draftBody='Hello LiveBeyond team,\n\n'+project.value.trim()+'\n\nArea of interest: '+interest.value+'\nName: '+name+(organisation?'\nOrganisation: '+organisation:'')+'\nReply email: '+email+'\n\nBest,\n'+name;
   document.getElementById('draft-text').textContent='To: '+CONTACT_EMAIL+'\nSubject: '+draftSubject+'\n\n'+draftBody;
   document.getElementById('draft-mailto').href='mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent(draftSubject)+'&body='+encodeURIComponent(draftBody);
+  listMailto.href=document.getElementById('draft-mailto').href;
   document.getElementById('copy-status').textContent='';draftPanel.hidden=false;
   draftPanel.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+  if(document.getElementById('updates').checked)subscribe(email);
  });
  // Any edit invalidates the old prepared message so it can never be sent by mistake.
  form.addEventListener('input',e=>{if(!e.target.closest('.draft-panel'))draftPanel.hidden=true;});
